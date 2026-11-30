@@ -38,6 +38,15 @@ function media(x) {
 }
 
 const COLS = { 1: '', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
+// Evidence tiles: short numbers get the big count-up figure; text (a URL, a DOI, a list of tools) gets a smaller size that
+// wraps instead of overflowing. A URL or the DOI links to the project's own link (product site / Springer article).
+function evidenceValue(e, x) {
+  const v = esc(e.value);
+  if (/^~?\d/.test(e.value) && e.value.length <= 12) return `<p class="text-[clamp(24px,2.6vw,38px)] leading-none tracking-tight text-signal" data-count="${v}">${v}</p>`;
+  const text = `<span class="text-[clamp(17px,1.45vw,22px)] leading-snug tracking-tight text-signal break-words">${v.replace(/\//g, '/<wbr>')}</span>`; // URLs wrap after a slash, not mid-word
+  const linked = x.link && (/^[\w-]+(\.[\w-]+)+\//.test(e.value) || x.link.includes(e.value));
+  return linked ? `<a class="group inline-block hover:underline hover:decoration-signal hover:underline-offset-4" href="${x.link}" target="_blank" rel="noopener">${text}<span class="ml-1 text-signal" aria-hidden="true">↗</span></a>` : `<p>${text}</p>`;
+}
 function renderCases() {
   $('#cases').innerHTML = data.projects.map((x, i) => {
     const t = x;
@@ -63,8 +72,8 @@ function renderCases() {
         </dl>
         <div class="mt-10" data-reveal>
           <p class="stamp text-mute">${L.evidence}</p>
-          <div class="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-line bg-line ${COLS[Math.min(4, t.evidence.length)]}">
-            ${t.evidence.map((e) => `<div class="bg-space p-5 md:p-6"><p class="text-[clamp(24px,2.6vw,38px)] leading-none tracking-tight text-signal" data-count="${esc(e.value)}">${esc(e.value)}</p><p class="mt-3 text-[13px] leading-snug text-mute">${esc(e.label)}</p></div>`).join('')}
+          <div class="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-line bg-line max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 ${COLS[Math.min(4, t.evidence.length)]}">
+            ${t.evidence.map((e) => `<div class="bg-space p-5 md:p-6">${evidenceValue(e, x)}<p class="mt-3 text-[13px] leading-snug text-mute">${esc(e.label)}</p></div>`).join('')}
           </div>
         </div>
       </div>
