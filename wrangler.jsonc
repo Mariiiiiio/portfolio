@@ -1,0 +1,7 @@
+// Cloudflare Workers deploy: serves the Vite build in dist/ as static assets (no server code).
+// Workers Builds runs `npm run build`, then `npx wrangler deploy`. The name must match the Worker in the dashboard.
+{
+  "name": "portfolio",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" }
+}

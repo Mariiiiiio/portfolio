@@ -1,7 +1,7 @@
 import './style.css';
 import data from '../content/resume.json';
 
-// Résumé page; prints to a clean two-page A4 PDF.
+// Résumé page. (The print stylesheet in style.css still makes Cmd+P come out as a clean A4 document.)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const section = (title, inner) => `<section class="mt-14 print:mt-8"><h2 class="stamp border-b border-line pb-3 text-signal break-after-avoid print:text-black">${esc(title)}</h2>${inner}</section>`;
 const list = (items) => `<ul class="mt-4 space-y-2 text-[15px] text-ink/85">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -24,5 +24,4 @@ function render() {
     `<div class="grid gap-x-10 md:grid-cols-2">${section(t.awards, list(data.awards))}${section(t.certs, list(data.certs))}${section(t.skills, list(data.skills))}${section(t.languages, list(L.languages))}</div>`;
 }
 
-document.querySelector('#print').addEventListener('click', () => window.print());
 render();
