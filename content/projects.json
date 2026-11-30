@@ -21,13 +21,6 @@
           "alt": "Pipeline: RGB palm print and NIR palm vein are enhanced, fused 20:80 and passed to YOLOv12",
           "w": 1600,
           "h": 669
-        },
-        {
-          "src": "/projects/fusionpalmid-2.webp",
-          "kind": "square",
-          "alt": "Detection result on a fused palm image",
-          "w": 1024,
-          "h": 1024
         }
       ],
       "role": "Second of five authors. I designed the experiments and built the system.",
@@ -81,13 +74,6 @@
           "src": "/projects/ora-probata-1.webp",
           "kind": "wide",
           "alt": "Ora Probata Today page with plans, positions and events",
-          "w": 1360,
-          "h": 860
-        },
-        {
-          "src": "/projects/ora-probata-2.webp",
-          "kind": "wide",
-          "alt": "Live radar page",
           "w": 1360,
           "h": 860
         }
