@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 3 · Turnaround</title>
+<style>
+:root{--bg:#090909;--card:#111114;--line:#26262a;--ink:#f7f9fa;--mute:#8b8c90;--sig:#6fe2ff}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"PingFang TC",sans-serif}
+main{max-width:1400px;margin:0 auto;padding:48px 24px 96px}
+h1{font-size:40px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px} h2{font-size:24px;font-weight:500;margin:48px 0 4px}
+.mono{font:12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase} .mute{color:var(--mute)}
+.sheet{display:flex;gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px}
+.sheet figure{margin:0;flex:1;border-right:1px solid var(--line)} .sheet figure:last-child{border:0}
+.sheet canvas{display:block;width:100%;height:auto}
+.sheet figcaption{padding:10px 14px 14px}
+.sw{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.sw div{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px 8px 8px}
+.sw i{width:28px;height:28px;border-radius:6px;display:block;border:1px solid #ffffff22}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><main>
+<p class="mono" style="color:var(--sig)">Turnaround · 依你的設定圖建模</p>
+<h1>建模對照：正、側、背、¾ 背</h1>
+<p class="mute">正交投影、同一比例、站姿。橫線是比例參考：地面、髖部、下巴、帽頂、天線頂。</p>
+<div class="sheet" id="turn"></div>
+<h2>回頭（從網站的背後視角）</h2>
+<p class="mute">走路時每 9 秒往右肩回頭 55°（你在第 3 步選的角度）。</p>
+<div class="sheet" id="look"></div>
+<h2>臉部特寫</h2>
+<p class="mute">正面與 ¾ 正面，對照你的圖：瀏海、墨鏡反光、HUD 鏡片外殼、微笑、耳朵。</p>
+<div class="sheet" id="face"></div>
+<h2>配色</h2>
+<div class="sw" id="sw"></div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { buildCharacter, COL } from '/src/character.js';
+
+const W = 340, H = 560, dpr = Math.min(devicePixelRatio, 2);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(dpr); renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d0d10);
+const sun = new THREE.Vector3(-0.55, 0.45, 0.7).normalize();
+scene.add(new THREE.AmbientLight(0x8899bb, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.copy(sun).multiplyScalar(10); scene.add(key);
+const rim = new THREE.DirectionalLight(COL.cyan, 3); rim.position.set(3, 2, -6); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 1.2); fill.position.set(-2, 3, -6); scene.add(fill);
+
+const rig = await buildCharacter(); scene.add(rig.root);
+const box = new THREE.Box3().setFromObject(rig.root);
+const reach = Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z); // the antenna leans out: fit it in every view
+const top = box.max.y, viewH = Math.max(top * 1.12, 2 * reach * 1.1 * H / W), cy = top / 2; // same scale and framing in every view
+const cam = new THREE.OrthographicCamera(-viewH * W / H / 2, viewH * W / H / 2, viewH / 2, -viewH / 2, 0.1, 50);
+const py = (y) => (H / 2 - (y - cy) * H / viewH) * dpr; // world y -> canvas px
+
+const clean = new URLSearchParams(location.search).has('clean'); // ?clean: no guide lines, for exporting plain renders
+function view(angleDeg, headDeg = 0, lines = !clean) {
+  rig.head.rotation.y = THREE.MathUtils.degToRad(headDeg);
+  const a = THREE.MathUtils.degToRad(angleDeg);
+  cam.position.set(20 * Math.sin(a), cy, 20 * Math.cos(a)); cam.lookAt(0, cy, 0);
+  // lights follow the view so every side is readable, like turning the model on a lit turntable
+  key.position.copy(sun).applyAxisAngle(new THREE.Vector3(0, 1, 0), a).multiplyScalar(10);
+  renderer.render(scene, cam);
+  const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.drawImage(renderer.domElement, 0, 0);
+  if (lines) {
+    g.font = `${11 * dpr}px ui-monospace,monospace`; g.lineWidth = dpr;
+    for (const [y, t] of [[0, '0'], [1.75, '髖 1.75'], [3.17, '下巴'], [4.08, '帽頂'], [top, top.toFixed(2)]]) {
+      g.strokeStyle = '#6fe2ff55'; g.setLineDash([4 * dpr, 4 * dpr]);
+      g.beginPath(); g.moveTo(0, py(y)); g.lineTo(cv.width, py(y)); g.stroke();
+      g.fillStyle = '#6fe2ffaa'; g.fillText(t, 6 * dpr, py(y) - 4 * dpr);
+    }
+  }
+  return cv;
+}
+const fig = (cv, label, sub) => { const f = document.createElement('figure'); f.append(cv); f.insertAdjacentHTML('beforeend', `<figcaption><p class="mono">${label}</p><p class="mute" style="margin:2px 0 0;font-size:13px">${sub}</p></figcaption>`); return f; };
+
+document.querySelector('#turn').append(
+  fig(view(0), '正面 · 0°', '墨鏡加 HUD 鏡片、帽子上的天線與晶片'),
+  fig(view(90), '左側 · 90°', '背包厚度、工裝褲口袋、厚底靴'),
+  fig(view(180), '背面 · 180°', '網站上最常看到的角度'),
+  fig(view(140), '¾ 背面 · 140°', '氣瓶、推進器、彩色線材'),
+);
+document.querySelector('#look').append(
+  fig(view(180, 30, false), '回頭 30°', '只看到頭盔側面 + HUD'),
+  fig(view(180, 55, false), '回頭 55°', '面罩邊緣露出一條，只有陰影'),
+  fig(view(180, 75, false), '回頭 75°', '面罩側面明顯，仍只有陰影'),
+);
+// face close-up: a tighter orthographic frame around the head
+function faceView(angleDeg, cx = 0, cy = 3.5) {
+  const fc = new THREE.OrthographicCamera(-0.75 * W / H, 0.75 * W / H, 0.75, -0.75, 0.1, 50), a = THREE.MathUtils.degToRad(angleDeg);
+  rig.head.rotation.y = 0; fc.position.set(cx + 20 * Math.sin(a), cy, 20 * Math.cos(a)); fc.lookAt(cx, cy, 0);
+  key.position.copy(sun).applyAxisAngle(new THREE.Vector3(0, 1, 0), a).multiplyScalar(10);
+  renderer.render(scene, fc);
+  const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); return cv;
+}
+document.querySelector('#face').append(fig(faceView(0), '臉 · 正面', ''), fig(faceView(30), '臉 · ¾ 正面（往 HUD 側）', ''), fig(faceView(-30), '臉 · ¾ 正面（往墨鏡側）', ''), fig(faceView(35, 0.8, 1.75), '手套 · 特寫', ''));
+const names = { hoodie: '帽 T', pants: '工裝褲', hat: '漁夫帽', pack: '背包', packDark: '背包深色', glove: '手套', strap: '手套綁帶', skin: '膚色', hair: '頭髮', boot: '靴子', sole: '鞋底', metal: '金屬件', glass: '鏡片', cyan: '訊號青', green: 'LED 綠', red: 'LED 紅', orange: '線材橘', pink: '線材粉', blue: '線材藍', flame: '推進器火焰' };
+document.querySelector('#sw').innerHTML = Object.entries(COL).map(([k, v]) => { const h = '#' + v.toString(16).padStart(6, '0'); return `<div><i style="background:${h}"></i><span><span class="mono">${h}</span><br><span class="mute" style="font-size:13px">${names[k]}</span></span></div>`; }).join('');
+document.body.dataset.ready = '1';
+</script>
+</body></html>

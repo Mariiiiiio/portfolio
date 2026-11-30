@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 4 · Walk</title>
+<style>
+:root{--bg:#090909;--card:#111114;--line:#26262a;--ink:#f7f9fa;--mute:#8b8c90;--sig:#6fe2ff}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"PingFang TC",sans-serif}
+main{max-width:1400px;margin:0 auto;padding:48px 24px 96px}
+h1{font-size:40px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px} h2{font-size:24px;font-weight:500;margin:48px 0 4px}
+.mono{font:12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase} .mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px}
+#live{display:block;width:100%;height:auto}
+.strip{display:grid;grid-template-columns:repeat(8,1fr)} .strip canvas{width:100%;display:block;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px} td{padding:10px 16px;border-bottom:1px solid var(--line)} td:first-child{color:var(--mute);width:40%}
+.pass{color:var(--sig)}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><main>
+<p class="mono" style="color:var(--sig)">Step 4 · 動畫</p>
+<h1>新角色：低重力慢步、腳步鎖定、55° 回頭</h1>
+<p class="mute">左：網站的背後視角。右：側面，看腳有沒有滑。地面是跟網站同比例的地球（以格線代替貼圖），往鏡頭方向滾動，速度由步幅 × 步頻算出。每 9 秒回頭一次（第 4 秒開始）。</p>
+<div class="card"><canvas id="live"></canvas></div>
+<h2>一個步態週期（側面，8 格）</h2>
+<div class="card strip" id="strip"></div>
+<h2>數值</h2>
+<div class="card"><table id="nums"></table></div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { buildCharacter, walk, WALK, LOOK, COL } from '/src/character.js';
+
+const rig = await buildCharacter();
+walk(rig, 0); rig.root.updateMatrixWorld(true);
+const H = new THREE.Box3().setFromObject(rig.root).max.y; // full height incl. antenna, body units
+const CHAR_H = 0.9, s = CHAR_H / H, R = 1 / s;             // site: Earth radius 1 world unit, character CHAR_H tall
+const OMEGA = WALK.V / R;                                  // rad/s of Earth roll at storyboard scale cs = 1
+
+const scene = new THREE.Scene();
+const sun = new THREE.Vector3(-0.55, 0.45, 0.7).normalize();
+scene.add(new THREE.AmbientLight(0x8899bb, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.copy(sun).multiplyScalar(10); scene.add(key);
+const rim = new THREE.DirectionalLight(COL.cyan, 3); rim.position.set(3, 2, -6); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 1.2); fill.position.set(-2, 3, -6); scene.add(fill);
+
+// stand-in Earth: a grid sphere so sliding is visible
+const g = document.createElement('canvas'); g.width = 1024; g.height = 512; const c2 = g.getContext('2d');
+c2.fillStyle = '#10161f'; c2.fillRect(0, 0, 1024, 512); c2.strokeStyle = '#6fe2ff66'; c2.lineWidth = 2;
+for (let x = 0; x <= 1024; x += 16) { c2.beginPath(); c2.moveTo(x, 0); c2.lineTo(x, 512); c2.stroke(); }
+for (let y = 0; y <= 512; y += 16) { c2.beginPath(); c2.moveTo(0, y); c2.lineTo(1024, y); c2.stroke(); }
+const tex = new THREE.CanvasTexture(g); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const earth = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+earth.rotation.z = Math.PI / 2; // grid lines run along the walk direction
+const roll = new THREE.Group(); roll.position.y = -R; roll.add(earth); scene.add(roll, rig.root);
+const set = (t) => { walk(rig, t, R); roll.rotation.x = -OMEGA * t; scene.updateMatrixWorld(true); };
+
+const back = new THREE.PerspectiveCamera(30, 1, 0.1, 200); back.position.set(0, 3.6, -11); back.lookAt(0, 2.1, 0);
+const side = new THREE.PerspectiveCamera(30, 1, 0.1, 200); side.position.set(11, 2.2, 0); side.lookAt(0, 2.3, 0);
+
+const W = 1350, Hh = 560, dpr = Math.min(devicePixelRatio, 2);
+const live = document.querySelector('#live');
+const renderer = new THREE.WebGLRenderer({ canvas: live, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(dpr); renderer.setSize(W, Hh, false); renderer.setScissorTest(true);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+scene.background = new THREE.Color(0x090909);
+function draw(cams) {
+  const w = W / cams.length;
+  cams.forEach((cam, i) => { cam.aspect = w / Hh; cam.updateProjectionMatrix(); renderer.setViewport(i * w, 0, w, Hh); renderer.setScissor(i * w, 0, w, Hh); renderer.render(scene, cam); });
+}
+
+// filmstrip: 8 frames across one cycle, side view
+const strip = document.querySelector('#strip');
+for (let k = 0; k < 8; k++) {
+  set((k / 8) * WALK.T + 0.001); draw([side]); // single full-width view, then crop the middle
+  const cv = document.createElement('canvas'); cv.width = 260 * dpr; cv.height = 420 * dpr;
+  cv.getContext('2d').drawImage(live, (W / 2 - 130) * dpr, (Hh - 440) * dpr, 260 * dpr, 420 * dpr, 0, 0, cv.width, cv.height);
+  strip.append(cv);
+}
+
+// slip: during stance, the planted sole must stay fixed in the Earth's frame
+const sole = rig.legs.map((l) => l.getObjectByName('sole')), loc = new THREE.Vector3();
+let slip = 0, minLift = Infinity;
+for (let leg = 0; leg < 2; leg++) {
+  let ref = null;
+  for (let i = 0; i <= 600; i++) {
+    const t = (i / 600) * 2 * WALK.T, u = (((t / WALK.T) + leg * 0.5) % 1);
+    set(t);
+    sole[leg].getWorldPosition(loc);
+    if (u < 0.5) { earth.worldToLocal(loc); if (!ref || u < 0.004) ref = loc.clone(); else slip = Math.max(slip, loc.distanceTo(ref)); }
+    else ref = null;
+  }
+}
+for (let i = 0; i <= 600; i++) { // swing foot clearance above the (curved) ground
+  const t = (i / 600) * WALK.T; set(t);
+  for (let leg = 0; leg < 2; leg++) { const u = ((t / WALK.T) + leg * 0.5) % 1; if (u > 0.55 && u < 0.95) { sole[leg].getWorldPosition(loc); minLift = Math.min(minLift, loc.distanceTo(roll.position) - R); } }
+}
+const pxPerUnit = (0.62 * 900) / H; // F0: character is 62vh on a 900px screen
+document.querySelector('#nums').innerHTML = [
+  ['步頻', `${(2 / WALK.T).toFixed(2)} 步/秒（一個週期 ${WALK.T} s）`],
+  ['步幅（一步）', `${(2 * 0.92 * Math.sin(WALK.A)).toFixed(3)} 身體單位，約身高的 ${((2 * 0.92 * Math.sin(WALK.A)) / H * 100).toFixed(0)}%`],
+  ['地面速度', `${WALK.V.toFixed(3)} 身體單位/秒`],
+  ['地球轉一圈', `${(2 * Math.PI / OMEGA).toFixed(0)} 秒（分鏡縮放 cs = 1；網站會依每格的 cs 調整轉速，讓腳一直對得上）`],
+  ['滑步（著地腳在地球上的最大漂移）', `<span class="${slip * pxPerUnit < 1 ? 'pass' : ''}">${slip.toFixed(4)} 身體單位 ＝ F0 時 ${(slip * pxPerUnit).toFixed(2)} px</span>`],
+  ['擺動腳離地最低高度', `${minLift.toFixed(3)} 身體單位（> 0 表示不會穿進地面）`],
+  ['回頭', `每 ${LOOK.every} 秒一次，轉 ${LOOK.turn} s、停 ${LOOK.hold} s、轉回 ${LOOK.turn} s，${Math.abs(LOOK.deg)}° 往右肩`],
+].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+window.__walk = { slip, slipPx: slip * pxPerUnit, minLift, rev: 2 * Math.PI / OMEGA, H };
+
+// live
+const t0 = performance.now(), q = new URLSearchParams(location.search), fixed = q.get('t');
+renderer.setAnimationLoop(() => { set(fixed !== null ? +fixed : (performance.now() - t0) / 1000); draw([back, side]); });
+document.body.dataset.ready = '1';
+</script>
+</body></html>

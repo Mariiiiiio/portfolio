@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Projection bake</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body style="margin:0;background:#111;color:#ddd;font:12px monospace">
+<div id="log"></div>
+<script type="module">
+// Projection bake: paints the high-res front and back reference renders onto the TRELLIS mesh's texture.
+// 1. align each image to the mesh silhouette (orthographic view, scale + offset, best overlap)
+// 2. depth-check visibility from that view, weight by how much a surface faces the view
+// 3. render the mesh in UV space, blending projected colour over the original texture; cyan/green glow goes to an emissive map
+// Usage: bake.html?f=<glb>&front=<img>&back=<img>&size=4096 ; results on window.__bake (data URLs + alignment)
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search), SIZE = +(q.get('size') || 4096);
+const log = (s) => (document.querySelector('#log').innerHTML += s + '<br>');
+const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true });
+renderer.setSize(512, 512); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+document.body.append(renderer.domElement);
+
+const gltf = await new GLTFLoader().loadAsync(q.get('f'));
+gltf.scene.updateMatrixWorld(true);
+let mesh; gltf.scene.traverse((o) => o.isMesh && (mesh = o));
+const base = mesh.material.map;
+const box = new THREE.Box3().setFromObject(mesh), span = box.getSize(new THREE.Vector3());
+
+// ---------- reference image + mask (subject vs grey studio background) ----------
+async function loadRef(url) {
+  const img = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = url; });
+  const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, W, H), px = d.data, mask = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) { // background per row = mean of 12px at both edges (handles the studio gradient)
+    let br = 0, bg = 0, bb = 0, n = 0;
+    for (const x0 of [0, W - 12]) for (let x = x0; x < x0 + 12; x++) { const i = (y * W + x) * 4; br += px[i]; bg += px[i + 1]; bb += px[i + 2]; n++; }
+    br /= n; bg /= n; bb /= n;
+    for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; mask[y * W + x] = Math.hypot(px[i] - br, px[i + 1] - bg, px[i + 2] - bb) > 26 ? 1 : 0; }
+  }
+  // background = what a flood fill from the image border reaches through mask==0; everything else is the subject
+  // (fills holes where highlights, chrome or the white shoes are close to the background grey)
+  const bgm = new Uint8Array(W * H), stack = [];
+  for (let x = 0; x < W; x++) stack.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) stack.push(y * W, y * W + W - 1);
+  while (stack.length) { const k = stack.pop(); if (bgm[k] || mask[k]) continue; bgm[k] = 1; const x = k % W, y = (k / W) | 0;
+    if (x > 0) stack.push(k - 1); if (x < W - 1) stack.push(k + 1); if (y > 0) stack.push(k - W); if (y < H - 1) stack.push(k + W); }
+  for (let k = 0; k < W * H; k++) mask[k] = bgm[k] ? 0 : 1;
+  const ero = (m) => { const o = new Uint8Array(m.length); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; o[k] = m[k] & m[k - 1] & m[k + 1] & m[k - W] & m[k + W]; } return o; };
+  const m2 = ero(ero(ero(ero(ero(ero(mask)))))); // erode 6px so edges never sample background
+  const md = new Uint8Array(W * H * 4); for (let k = 0; k < W * H; k++) md[k * 4] = md[k * 4 + 3] = m2[k] ? 255 : 0;
+  const mtex = new THREE.DataTexture(md, W, H); mtex.flipY = false; mtex.magFilter = mtex.minFilter = THREE.LinearFilter; mtex.needsUpdate = true; // row 0 = image top, like the colour texture
+  const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+  return { W, H, mask, tex, mtex };
+}
+const refs = { front: await loadRef(q.get('front')), back: await loadRef(q.get('back')) };
+log('refs loaded');
+
+// ---------- mesh silhouette from an orthographic front view ----------
+const SR = 400, sil = new THREE.WebGLRenderTarget(Math.round(SR * span.x / span.y), SR);
+// front camera looks along -z (camera right = +x); back camera looks along +z (camera right = -x)
+const ortho = (dir) => {
+  const c = dir > 0 ? new THREE.OrthographicCamera(box.min.x, box.max.x, box.max.y, box.min.y, 0.01, 20) : new THREE.OrthographicCamera(-box.max.x, -box.min.x, box.max.y, box.min.y, 0.01, 20);
+  c.position.set(0, 0, 10 * dir); c.lookAt(0, 0, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(); return c;
+};
+const camF = ortho(1), camB = ortho(-1);
+const white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+const silScene = new THREE.Scene(); const silMesh = new THREE.Mesh(mesh.geometry, white); silMesh.matrixAutoUpdate = false; silMesh.matrix.copy(mesh.matrixWorld); silScene.add(silMesh);
+renderer.setRenderTarget(sil); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(silScene, camF);
+const sw = sil.width, sh = sil.height, sbuf = new Uint8Array(sw * sh * 4); renderer.readRenderTargetPixels(sil, 0, 0, sw, sh, sbuf); renderer.setRenderTarget(null);
+const pts = []; // world xy of silhouette cells (front view)
+for (let j = 0; j < sh; j += 2) for (let i = 0; i < sw; i += 2) if (sbuf[(j * sw + i) * 4] > 127) pts.push([box.min.x + ((i + 0.5) / sw) * span.x, box.min.y + ((j + 0.5) / sh) * span.y]);
+const cell = (span.x / sw) * 2 * (span.y / sh) * 2;
+
+// ---------- align: image px = s * (±x, -y) + (tx, ty); maximise silhouette IoU ----------
+function align(ref, mirror) {
+  const { W, H, mask } = ref, Q = 4, w4 = Math.floor(W / Q), h4 = Math.floor(H / Q), m4 = new Uint8Array(w4 * h4); let nImg = 0;
+  for (let y = 0; y < h4; y++) for (let x = 0; x < w4; x++) { const v = mask[(y * Q + 2) * W + x * Q + 2]; m4[y * w4 + x] = v; nImg += v; }
+  let x0 = W, x1 = 0, y0 = H, y1 = 0; // image bbox
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (mask[y * W + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const s0 = (y1 - y0) / span.y, cx = (box.min.x + box.max.x) / 2;
+  const score = (s, tx, ty) => {
+    let inter = 0;
+    for (const [x, y] of pts) { const u = ((mirror ? -x : x) * s + tx) / Q, v = (-y * s + ty) / Q; if (u >= 0 && v >= 0 && u < w4 && v < h4) inter += m4[(v | 0) * w4 + (u | 0)]; }
+    const aMesh = pts.length * cell * (s / Q) ** 2, aInt = inter * cell * (s / Q) ** 2;
+    return aInt / (aMesh + nImg - aInt);
+  };
+  let best = { s: s0, tx: (x0 + x1) / 2 - s0 * (mirror ? -cx : cx), ty: y0 + s0 * box.max.y }; best.iou = score(best.s, best.tx, best.ty);
+  for (const [ds, dt] of [[0.01, 6], [0.004, 2], [0.0015, 1]]) {
+    let improved = true;
+    while (improved) {
+      improved = false;
+      for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const c of [-1, 0, 1]) {
+        if (!a && !b && !c) continue;
+        const s = best.s * (1 + a * ds), tx = best.tx + b * dt, ty = best.ty + c * dt, v = score(s, tx, ty);
+        if (v > best.iou + 1e-5) { best = { s, tx, ty, iou: v }; improved = true; }
+      }
+    }
+  }
+  return best;
+}
+const aF = align(refs.front, false), aB = align(refs.back, true);
+log(`front iou ${aF.iou.toFixed(3)} back iou ${aB.iou.toFixed(3)}`);
+
+// ---------- depth from each view (world z of the nearest surface) ----------
+const depthMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide,
+  vertexShader: 'varying float vz; void main(){ vec4 w = modelMatrix * vec4(position,1.); vz = w.z; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: 'varying float vz; void main(){ gl_FragColor = vec4(vz, 0., 0., 1.); }' });
+const depthRT = (cam) => { const rt = new THREE.WebGLRenderTarget(1024, Math.round(1024 * span.y / span.x), { type: THREE.FloatType }); silMesh.material = depthMat; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(silScene, cam); renderer.setRenderTarget(null); return rt; };
+const dF = depthRT(camF), dB = depthRT(camB);
+
+// ---------- bake in UV space ----------
+const uni = {
+  uBase: { value: base }, uF: { value: refs.front.tex }, uB: { value: refs.back.tex }, uMF: { value: refs.front.mtex }, uMB: { value: refs.back.mtex }, uDF: { value: dF.texture }, uDB: { value: dB.texture },
+  uMinX: { value: box.min.x }, uMaxX: { value: box.max.x }, uMinY: { value: box.min.y }, uMaxY: { value: box.max.y },
+  uAF: { value: new THREE.Vector3(aF.s, aF.tx, aF.ty) }, uAB: { value: new THREE.Vector3(aB.s, aB.tx, aB.ty) },
+  uSzF: { value: new THREE.Vector2(refs.front.W, refs.front.H) }, uSzB: { value: new THREE.Vector2(refs.back.W, refs.back.H) },
+  uMode: { value: 0 },
+};
+const bakeMat = new THREE.ShaderMaterial({
+  uniforms: uni, side: THREE.DoubleSide, transparent: true, depthTest: false, depthWrite: false, blending: THREE.NormalBlending,
+  vertexShader: `varying vec3 vW; varying vec3 vN; uniform mat4 uModel;
+    void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
+      gl_Position = vec4(uv * 2. - 1., 0., 1.); }`,
+  fragmentShader: `uniform sampler2D uF, uB, uMF, uMB, uDF, uDB; uniform float uMinX, uMaxX, uMinY, uMaxY; uniform vec3 uAF, uAB; uniform vec2 uSzF, uSzB; uniform int uMode;
+    varying vec3 vW; varying vec3 vN;
+    vec3 toLin(vec3 c){ return pow(c, vec3(2.2)); }
+    void main(){
+      vec3 n = normalize(vN);
+      // front: depth lookup uv in the front ortho view
+      vec2 dfu = vec2((vW.x - uMinX) / (uMaxX - uMinX), (vW.y - uMinY) / (uMaxY - uMinY));
+      vec2 dbu = vec2((uMaxX - vW.x) / (uMaxX - uMinX), dfu.y);
+      float visF = step(texture2D(uDF, dfu).r - 0.006, vW.z);
+      float visB = step(vW.z, texture2D(uDB, dbu).r + 0.006);
+      vec2 fu = vec2(vW.x * uAF.x + uAF.y, -vW.y * uAF.x + uAF.z) / uSzF;
+      vec2 bu = vec2(-vW.x * uAB.x + uAB.y, -vW.y * uAB.x + uAB.z) / uSzB;
+      vec4 cf = texture2D(uF, fu), cb = texture2D(uB, bu);
+      float wf = visF * smoothstep(0.22, 0.55, n.z) * texture2D(uMF, fu).r, wb = visB * smoothstep(0.22, 0.55, -n.z) * texture2D(uMB, bu).r;
+      vec3 c = (cf.rgb * wf + cb.rgb * wb) / max(wf + wb, 1e-4); float w = clamp(wf + wb, 0., 1.);
+      if (uMode == 2) { gl_FragColor = vec4(1.); return; } // coverage
+      if (uMode == 1) { // emissive: saturated cyan / green screens and lights
+        float mx = max(c.r, max(c.g, c.b)), glow = smoothstep(0.18, 0.32, max(c.b, c.g) - c.r) * smoothstep(0.42, 0.6, mx);
+        gl_FragColor = vec4(c, w * glow); return; }
+      // The palms face backwards in the A-pose, so the back view painted them with the dark back of the glove; a
+      // waving hand shows them, and the design has white palm pads, so back-projected hand texels go glove-white too.
+      float hand = step(0.27, abs(vW.x)) * step(-0.09, vW.y) * step(vW.y, 0.035); // the glove, below the wrist device
+      if (hand > 0.5) { float back = (w > 0.02) ? wb / max(wf + wb, 1e-4) : 1.; c = mix(c, vec3(0.86, 0.87, 0.9), max(back * 0.9, 1. - w)); w = 1.; }
+      gl_FragColor = vec4(c, w);
+    }`,
+});
+function bake(mode, clearWithBase) {
+  let rt = new THREE.WebGLRenderTarget(SIZE, SIZE, { colorSpace: THREE.NoColorSpace });
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear();
+  if (clearWithBase) { // start from the original texture
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: base } }, depthTest: false,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vec2(vUv.x, vUv.y)).rgb, 1.); }' }));
+    renderer.render(quad, new THREE.Camera());
+  }
+  uni.uMode.value = mode; silMesh.material = bakeMat; renderer.render(silScene, new THREE.Camera());
+  // dilate: texels the triangles did not cover take the average of covered neighbours (4 rounds), so UV seams
+  // never sample the old texture's edge ring
+  let src = rt, cov = coverage;
+  const dil = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, c: { value: null }, px: { value: 1 / SIZE } }, depthTest: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `uniform sampler2D t, c; uniform float px; varying vec2 vUv;
+      void main(){ vec4 me = texture2D(t, vUv); float mc = texture2D(c, vUv).r; if (mc > 0.5) { gl_FragColor = vec4(me.rgb, 1.); return; }
+        vec3 s = vec3(0.); float n = 0.;
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 o = vUv + vec2(float(i), float(j)) * px; float k = texture2D(c, o).r; s += texture2D(t, o).rgb * k; n += k; }
+        gl_FragColor = n > 0. ? vec4(s / n, 1.) : vec4(me.rgb, 1.); }` });
+  const covMat = new THREE.ShaderMaterial({ uniforms: { c: { value: null }, px: { value: 1 / SIZE } }, depthTest: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: 'uniform sampler2D c; uniform float px; varying vec2 vUv; void main(){ float m = 0.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) m = max(m, texture2D(c, vUv + vec2(float(i), float(j)) * px).r); gl_FragColor = vec4(m); }' });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), cam0 = new THREE.Camera();
+  for (let k = 0; k < 4; k++) {
+    const nt = new THREE.WebGLRenderTarget(SIZE, SIZE), nc = new THREE.WebGLRenderTarget(SIZE, SIZE);
+    dil.uniforms.t.value = src.texture; dil.uniforms.c.value = cov.texture; quad.material = dil; renderer.setRenderTarget(nt); renderer.render(quad, cam0);
+    covMat.uniforms.c.value = cov.texture; quad.material = covMat; renderer.setRenderTarget(nc); renderer.render(quad, cam0);
+    src = nt; cov = nc;
+  }
+  rt = src;
+  const buf = new Uint8Array(SIZE * SIZE * 4); renderer.readRenderTargetPixels(rt, 0, 0, SIZE, SIZE, buf); renderer.setRenderTarget(null);
+  const c = document.createElement('canvas'); c.width = c.height = SIZE; const g = c.getContext('2d'), d = g.createImageData(SIZE, SIZE);
+  d.data.set(buf); g.putImageData(d, 0, 0); // row 0 = v 0 = top of a glTF (flipY false) texture
+  return c.toDataURL('image/png');
+}
+// The original texture and the reference images are sampled as stored (sRGB bytes in, bytes out), so no colour conversion.
+base.colorSpace = THREE.NoColorSpace; refs.front.tex.colorSpace = refs.back.tex.colorSpace = THREE.NoColorSpace; base.needsUpdate = refs.front.tex.needsUpdate = refs.back.tex.needsUpdate = true;
+// coverage of the UV islands (which texels the triangles actually write)
+const coverage = new THREE.WebGLRenderTarget(SIZE, SIZE);
+uni.uMode.value = 2; silMesh.material = bakeMat; bakeMat.blending = THREE.NoBlending;
+renderer.setRenderTarget(coverage); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(silScene, new THREE.Camera()); renderer.setRenderTarget(null);
+bakeMat.blending = THREE.NormalBlending;
+const color = bake(0, true), emissive = bake(1, false);
+
+// alignment overlays for review
+function overlay(ref, a, mirror) {
+  const c = document.createElement('canvas'); c.width = ref.W / 4; c.height = ref.H / 4; const g = c.getContext('2d');
+  g.drawImage(ref.tex.image, 0, 0, c.width, c.height); g.fillStyle = 'rgba(255,0,80,0.35)';
+  for (const [x, y] of pts) g.fillRect(((mirror ? -x : x) * a.s + a.tx) / 4, (-y * a.s + a.ty) / 4, 1, 1);
+  return c.toDataURL('image/png');
+}
+window.__bake = { color, emissive, align: { front: aF, back: aB }, ovF: overlay(refs.front, aF, false), ovB: overlay(refs.back, aB, true) };
+log('done'); document.body.dataset.ready = '1';
+</script></body></html>

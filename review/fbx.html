@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mixamo FBX inspect + convert</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body style="margin:0;background:#111;color:#ddd;font:12px monospace"><div id="out" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+<script type="module">
+// Inspects the Mixamo exports (skeleton, clips, scale, foot motion), previews the walk with the baked textures,
+// and exports one GLB (skinned mesh + 'walk' and 'idle' clips, no textures) for the site. Results on window.__fbx.
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+const dir = '/refs/model/';
+const loader = new FBXLoader();
+const walkFbx = await loader.loadAsync(dir + 'Walking.fbx'), idleFbx = await loader.loadAsync(dir + 'Breathing%20Idle.fbx'), waveFbx = await loader.loadAsync(dir + 'Waving.fbx');
+const walk = walkFbx.animations[0], idle = idleFbx.animations[0], wave = waveFbx.animations[0]; walk.name = 'walk'; idle.name = 'idle'; wave.name = 'wave';
+const model = walkFbx; model.animations = [];
+let skinned = []; const bones = []; model.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); if (o.isBone) bones.push(o.name); });
+// baked textures for the preview (the site loads them separately)
+const tl = new THREE.TextureLoader(), tex = async (u) => { const t = await tl.loadAsync(u); t.flipY = true; t.colorSpace = THREE.SRGBColorSpace; return t; };
+const [map, emis] = await Promise.all([tex(dir + 'baked-color.png'), tex(dir + 'baked-emissive.png')]);
+// FBX UVs are OBJ-style (v up), so the glTF-oriented bakes need flipY = true here
+for (const m of skinned) m.material = new THREE.MeshStandardMaterial({ map, emissiveMap: emis, emissive: 0xffffff, emissiveIntensity: 1.4, roughness: 0.7 });
+// FBX geometry comes unindexed (3 vertices per triangle); weld identical vertices
+for (const m of skinned) { const before = m.geometry.attributes.position.count; m.geometry = mergeVertices(m.geometry, 1e-5); m.userData.before = before; }
+// size of the posed character (skinning applied), not the bind-pose geometry
+const posedBox = () => { model.updateMatrixWorld(true); const b = new THREE.Box3(); for (const m of skinned) { m.skeleton.update(); m.computeBoundingBox(); b.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld)); } return b; };
+const box0 = new THREE.Box3().setFromObject(model);
+
+// foot motion over the walk cycle, in the model's own space (In Place: hips should not travel)
+const mixer = new THREE.AnimationMixer(model), act = mixer.clipAction(walk).play();
+const find = (re) => { let b; model.traverse((o) => o.isBone && re.test(o.name) && !b && (b = o)); return b; };
+const feet = [find(/LeftToeBase$|LeftToe_End$/) || find(/LeftFoot$/), find(/RightToeBase$|RightToe_End$/) || find(/RightFoot$/)], hips = find(/Hips$/);
+mixer.setTime(0); const box = posedBox(), size = box.getSize(new THREE.Vector3());
+const N = 240, samples = [], v = new THREE.Vector3();
+for (let i = 0; i <= N; i++) {
+  mixer.setTime((walk.duration * i) / N); model.updateMatrixWorld(true);
+  samples.push(feet.map((f) => f.getWorldPosition(v).toArray()).concat([hips.getWorldPosition(v).toArray()]));
+}
+// stance: the lower foot; ground speed = average -dz/dt of the planted foot
+let sp = 0, n = 0; const dt = walk.duration / N;
+for (let i = 1; i <= N; i++) { const k = samples[i][0][1] < samples[i][1][1] ? 0 : 1; sp += -(samples[i][k][2] - samples[i - 1][k][2]) / dt; n++; }
+const groundSpeed = sp / n;
+const hipTravel = Math.hypot(samples[N][2][0] - samples[0][2][0], samples[N][2][2] - samples[0][2][2]);
+
+// preview frames: front and side at four phases, plus idle
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(260, 360); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a2b30); scene.add(model, new THREE.HemisphereLight(0xffffff, 0x445566, 2.2)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(2, 3, 4); scene.add(dl);
+const cam = new THREE.PerspectiveCamera(24, 260 / 360, 0.01 * size.y, 50 * size.y); const c = box.getCenter(new THREE.Vector3());
+const shot = (label, a) => { const d = size.y * 2.6; cam.position.set(c.x + d * Math.sin(a), c.y, c.z + d * Math.cos(a)); cam.lookAt(c); model.updateMatrixWorld(true); r.render(scene, cam);
+  const cv = document.createElement('canvas'); cv.width = 260; cv.height = 360; cv.getContext('2d').drawImage(r.domElement, 0, 0); const f = document.createElement('div'); f.append(cv, Object.assign(document.createElement('div'), { textContent: label })); document.querySelector('#out').append(f); };
+for (const ph of [0, 0.25, 0.5, 0.75]) { mixer.setTime(walk.duration * ph); shot(`walk ${ph} front`, 0); }
+for (const ph of [0, 0.25, 0.5, 0.75]) { mixer.setTime(walk.duration * ph); shot(`walk ${ph} side`, Math.PI / 2); }
+act.stop(); const ia = mixer.clipAction(idle).play(); mixer.setTime(idle.duration * 0.5); shot('idle', 0); ia.stop();
+const wa = mixer.clipAction(wave).play(); for (const ph of [0.2, 0.45, 0.7]) { mixer.setTime(wave.duration * ph); shot(`wave ${ph}`, 0); } wa.stop(); mixer.setTime(0);
+
+// export: plain material (textures ship separately as webp), both clips
+for (const m of skinned) m.material = new THREE.MeshStandardMaterial({ name: 'avatar' });
+model.position.set(0, 0, 0);
+const glb = await new GLTFExporter().parseAsync(model, { binary: true, animations: [walk, idle, wave], onlyVisible: true });
+const b64 = btoa(Array.from(new Uint8Array(glb), (x) => String.fromCharCode(x)).join(''));
+window.__fbx = { info: { skinned: skinned.length, before: skinned.map((s) => s.userData.before), verts: skinned.map((s) => s.geometry.attributes.position.count), bindSize: box0.getSize(new THREE.Vector3()).toArray(), speedPerHeight: groundSpeed / size.y, bones: bones.length, size: size.toArray(), min: box.min.toArray(),
+  walk: walk.duration, idle: idle.duration, wave: wave.duration, waveTracks: wave.tracks.length, walkTracks: walk.tracks.length, idleTracks: idle.tracks.length, feet: feet.map((f) => f?.name), groundSpeed, hipTravel, firstBones: bones.slice(0, 6) }, glb: b64 };
+document.body.dataset.ready = '1';
+</script></body></html>

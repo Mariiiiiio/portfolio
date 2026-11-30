@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wallace Chen · Mariiiiiio</title>
+  <meta name="description" content="Wallace Chen (Mariiiiiio): AI tools, Apple-platform apps and evidence-first research systems.">
+  <meta name="theme-color" content="#090909">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- Link previews (LinkedIn, LINE, X). __SITE_URL__ becomes the SITE_URL build variable: crawlers need absolute image URLs. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Wallace Chen · Mariiiiiio">
+  <meta property="og:description" content="AI tools, Apple-platform apps and research systems that have to prove they work.">
+  <meta property="og:image" content="__SITE_URL__/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Wallace Chen's avatar standing on a 3D Earth under his name">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>/* pick language before paint to avoid a flash */document.documentElement.lang=localStorage.getItem('lang')==='zh'?'zh-Hant':'en'</script>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body class="min-h-svh">
+  <a href="#work" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:bg-ink focus:text-space focus:px-4 focus:py-2 focus:rounded" data-i18n="skip">Skip to work</a>
+
+  <!-- Nav: transparent over space, Mercury-style blur once the hero is left behind -->
+  <header id="nav" class="fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-500 ease-[var(--ease-signal)] border-b border-transparent">
+    <nav class="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:px-10" aria-label="Primary">
+      <a href="#top" id="brand" class="flex items-baseline gap-3 opacity-0 transition-opacity duration-500" aria-label="Wallace Chen, back to top">
+        <span class="whitespace-nowrap text-[15px] font-medium tracking-tight">Wallace Chen</span><span class="hidden font-mono text-[12px] text-mute md:inline">Mariiiiiio</span>
+      </a>
+      <div class="flex items-center gap-1 whitespace-nowrap md:gap-6">
+        <a class="stamp text-mute hover:text-ink transition-colors px-2 py-3" href="#work" data-i18n="nav.work">Work</a>
+        <a class="stamp text-mute hover:text-ink transition-colors px-2 py-3" href="#contact" data-i18n="nav.contact">Contact</a>
+        <div class="ml-2 flex rounded-full border border-line p-0.5 bg-space/60" role="group" aria-label="Language">
+          <button type="button" data-lang="en" class="stamp rounded-full px-3 py-2 aria-pressed:bg-ink aria-pressed:text-space transition-colors">EN</button>
+          <button type="button" data-lang="zh" class="rounded-full px-3 py-1.5 text-[12px] aria-pressed:bg-ink aria-pressed:text-space transition-colors">中文</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero stage: fixed layers (name behind the 3D canvas, HUD in front), driven by the scroll of #hero -->
+  <div id="stage" class="fixed inset-0 z-0 overflow-hidden" role="region" aria-label="Intro">
+    <h1 id="name" class="absolute left-1/2 top-[26svh] whitespace-nowrap text-[clamp(56px,13.5vw,240px)] font-normal leading-none tracking-[-.045em]">
+      <span id="name-text" aria-hidden="true">Wallace Chen</span><span class="sr-only">Wallace Chen, also known as Mariiiiiio</span>
+    </h1>
+    <canvas id="space" class="absolute inset-0 size-full" aria-hidden="true"></canvas>
+    <div id="hud" class="pointer-events-none absolute inset-0 z-[2]" aria-hidden="true">
+      <p class="stamp absolute left-5 top-24 text-signal md:left-10">Sector_01 · <span data-i18n="hud.orbit">Low Earth orbit</span></p>
+      <p class="stamp absolute right-5 top-24 text-right text-mute md:right-10">Alt <span id="alt" class="text-ink">410</span> km</p>
+      <p class="stamp absolute bottom-6 left-5 text-mute md:left-10"><span class="text-signal">●</span> <span data-i18n="hud.signal">Signal acquired</span> · <span id="pct">00</span>%</p>
+      <p id="cue" class="stamp absolute bottom-6 right-5 text-mute md:right-10" data-i18n="hud.scroll">Scroll to leave orbit ↓</p>
+    </div>
+    <p id="sub" class="absolute bottom-[14svh] left-5 z-[2] max-w-[340px] break-keep text-[clamp(17px,1.5vw,21px)] leading-snug text-ink/90 opacity-0 [text-shadow:0_1px_18px_#000] md:left-10" data-i18n="hero.sub">I build AI tools, Apple-platform apps and research systems that have to prove they work.</p>
+  </div>
+
+  <main id="top" class="relative z-10">
+    <section id="hero" class="h-[600svh]" aria-hidden="true"></section>
+
+    <section id="work" class="work-bg relative pb-32" aria-labelledby="work-title">
+      <div class="mx-auto max-w-[1400px] px-5 pt-[45svh] md:px-10">
+        <p class="stamp flex items-center justify-center gap-3 text-signal" data-reveal><span class="inline-block size-2 rounded-full bg-signal shadow-[0_0_24px_4px_#6fe2ff66]"></span><span data-i18n="work.stamp">Mission log · 6 projects</span></p>
+        <h2 id="work-title" class="mt-6 text-center text-[clamp(48px,8vw,128px)] leading-[.9] tracking-[-.04em]" data-reveal>
+          <span data-i18n="work.title1">Selected</span><span class="text-mute" data-i18n="work.title2"> work</span>
+        </h2>
+        <div id="cases" class="mt-32 space-y-40 md:mt-48 md:space-y-56"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="relative border-t border-line bg-space" aria-labelledby="contact-title">
+      <div class="mx-auto max-w-[1400px] px-5 py-32 md:px-10 md:py-48">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <p class="stamp text-signal" data-reveal data-i18n="contact.stamp">Open channel</p>
+            <h2 id="contact-title" class="mt-6 max-w-[14ch] text-[clamp(44px,7vw,112px)] leading-[.92] tracking-[-.04em]" data-reveal>
+              <span data-i18n="contact.title1">Let's</span><span class="text-mute" data-i18n="contact.title2"> talk.</span>
+            </h2>
+          </div>
+          <!-- the avatar turns round and waves here (src/wave.js) -->
+          <canvas id="waver" class="-mb-16 h-[220px] w-[130px] shrink-0 md:h-[440px] md:w-[300px]" aria-hidden="true"></canvas>
+        </div>
+        <ul class="mt-16 border-t border-line">
+          <li data-reveal><a class="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2 border-b border-line py-7 transition-colors hover:text-signal md:grid-cols-[200px_1fr_auto] md:gap-6" href="mailto:mr.wallishere@gmail.com"><span class="col-span-2 font-mono text-[13px] uppercase tracking-[.14em] text-mute md:col-span-1 md:text-[16px]">Email</span><span class="min-w-0 break-words text-[clamp(20px,3vw,40px)] tracking-tight">mr.wallishere@gmail.com</span><span class="transition-transform duration-500 ease-[var(--ease-signal)] group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true">↗</span></a></li>
+          <li data-reveal><a class="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2 border-b border-line py-7 transition-colors hover:text-signal md:grid-cols-[200px_1fr_auto] md:gap-6" href="https://www.linkedin.com/in/wei-ren-chen-wallace" rel="noopener" target="_blank"><span class="col-span-2 font-mono text-[13px] uppercase tracking-[.14em] text-mute md:col-span-1 md:text-[16px]">LinkedIn</span><span class="min-w-0 break-words text-[clamp(20px,3vw,40px)] tracking-tight">wei-ren-chen-wallace</span><span class="transition-transform duration-500 ease-[var(--ease-signal)] group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true">↗</span></a></li>
+          <li data-reveal><a class="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2 border-b border-line py-7 transition-colors hover:text-signal md:grid-cols-[200px_1fr_auto] md:gap-6" href="https://github.com/Mariiiiiio" rel="noopener" target="_blank"><span class="col-span-2 font-mono text-[13px] uppercase tracking-[.14em] text-mute md:col-span-1 md:text-[16px]">GitHub</span><span class="min-w-0 break-words text-[clamp(20px,3vw,40px)] tracking-tight">Mariiiiiio</span><span class="transition-transform duration-500 ease-[var(--ease-signal)] group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+      <footer class="mx-auto flex max-w-[1400px] flex-col gap-2 px-5 pb-10 text-[13px] text-mute md:flex-row md:justify-between md:px-10">
+        <p>© 2026 Wallace Chen</p>
+        <p data-i18n="footer.credit">Earth imagery: NASA Visible Earth (Blue Marble, Black Marble). Character and site are original work.</p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

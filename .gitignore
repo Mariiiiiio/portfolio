@@ -1,0 +1,9 @@
+node_modules
+dist
+report
+.playwright-mcp
+.DS_Store
+# local working material, not part of the site
+refs
+review/refs
+plan.txt

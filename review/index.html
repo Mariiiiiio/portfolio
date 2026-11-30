@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio · Phase 1 review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#090909;--card:#121214;--line:#26262a;--text:#f7f9fa;--muted:#8b8c90;--signal:#6fe2ff;--warn:#ffba6a;
+        --sans:"Geist","Noto Sans TC",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;--serif:"Instrument Serif",serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans)}
+  main{max-width:1200px;margin:0 auto;padding:64px 24px 160px}
+  h1{font:400 clamp(44px,7vw,88px)/.9 var(--sans);letter-spacing:-.03em;margin:0 0 16px}
+  h1 em{font:italic 400 1.05em var(--serif);letter-spacing:0}
+  h2{font:400 40px/1.1 var(--sans);letter-spacing:-.02em;margin:120px 0 8px}
+  h3{font-weight:500;margin:0 0 6px}
+  .stamp{font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--signal)}
+  .muted{color:var(--muted)} a{color:var(--signal)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .grid{display:grid;gap:16px} .g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  .ask{border-left:2px solid var(--warn);padding:2px 0 2px 16px;margin:8px 0}
+  .ask b{color:var(--warn);font:500 11px var(--mono);letter-spacing:.12em;margin-right:8px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}
+  th{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  td code{font:12px var(--mono);color:#cfd3d8}
+  .shot{width:180px;border-radius:8px;display:block}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #fff3;vertical-align:-2px;margin-right:2px}
+  .toggle{position:sticky;top:16px;z-index:5;float:right;display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:#000a;backdrop-filter:blur(10px)}
+  .toggle button{all:unset;cursor:pointer;padding:8px 16px;font:500 12px var(--mono)}
+  .toggle button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+  .case dl{display:grid;grid-template-columns:120px 1fr;gap:10px 16px;margin:16px 0 0}
+  .case dt{font:500 11px/1.8 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .case dd{margin:0} .case ul{margin:0;padding-left:18px}
+  .ev{display:flex;flex-wrap:wrap;gap:8px} .ev span{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px}
+  .ev span b{font-family:var(--mono);color:var(--signal);margin-left:6px}
+  .stage{height:420px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#13263a,#06070b 60%);position:relative}
+  .stage canvas{display:block;width:100%!important;height:100%!important}
+  .stage .stamp{position:absolute;left:16px;top:16px}
+  .frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+  .frames svg{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}
+  .rec{border:1px solid var(--signal);}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="toggle" role="group" aria-label="Language of case studies"><button data-l="en" aria-pressed="true">EN</button><button data-l="zh" aria-pressed="false">中文</button></div>
+<p class="stamp">Phase 1 · Review · 2026-11-30</p>
+<h1>Portfolio <em>checkpoint</em></h1>
+<p class="muted" style="max-width:640px">這頁整理了：6 則專案案例草稿、9 個參考網站的實測設計數值、主調建議、兩種角色造型的 3D 概念，以及首頁滾動分鏡草稿。最底下彙整了所有需要你決定的事。</p>
+
+<!-- ============ 1. CASES ============ -->
+<h2>1 · Case studies</h2>
+<p class="muted">資料來源：各 repo 的 README、commit 和本機專案。每則案例下方的黃色項目是我查不到、需要你補的資料。排序是暫定的（論文放第一）。</p>
+<div id="cases" class="grid" style="margin-top:24px"></div>
+
+<!-- ============ 2. TOKENS ============ -->
+<h2>2 · Reference tokens</h2>
+<p class="muted">字體和色票來自 refero 頁面。緩動曲線、動畫時長和動畫技術是我用 Playwright 開啟原網站、讀取 computed style 實測的，括號內是出現次數。截圖為 1440×900 首屏。</p>
+<div class="card" style="margin-top:24px;overflow-x:auto;padding:8px 16px">
+<table>
+<thead><tr><th>Site</th><th>Fonts</th><th>Palette</th><th>Easing (measured)</th><th>Durations</th><th>Motion tech</th></tr></thead>
+<tbody id="tokens"></tbody>
+</table>
+</div>
+
+<!-- ============ 3. RECOMMENDATION ============ -->
+<h2>3 · Which one leads</h2>
+<p class="muted">9 個網站裡有 4 個是淺色底（teenage engineering、Analogue、Vercel、Lusion），和太空主題衝突，所以只借它們的局部元素。主調候選有三個：</p>
+<div class="grid g2" style="margin-top:24px">
+  <div class="card rec">
+    <p class="stamp">A · 推薦</p>
+    <h3>dope.security 當主調</h3>
+    <p>#090909 近黑當太空底；大字 sans 混斜體 serif；mono 章戳標籤。曲線 <code>cubic-bezier(.23,1,.32,1)</code>。</p>
+    <p class="muted">借：Lusion 的曲線 <code>(.35,0,0,1)</code>／0.4s 和讀取計數器 · Integrated Bio 的 GSAP + ScrollTrigger + Lenis 技術棧與 <code>(.25,1,.5,1)</code>／0.6s 進場 · Nile 的 <span class="sw" style="background:#6fe2ff"></span>#6fe2ff 當唯一訊號色（剛好接近你角色的 HUD 青色）· Mercury 滾動後導覽列模糊 · teenage engineering 的髮絲線和 mono 規格表，做專案的技術欄位。</p>
+    <p class="muted">本頁就是用 A 的設定做的，可以直接感受。</p>
+  </div>
+  <div class="card">
+    <p class="stamp">B</p>
+    <h3>Auros 當主調</h3>
+    <p>深青綠底 #012624，首屏是粒子球體，最接近「星球」意象。曲線 <code>(.625,.05,0,1)</code>，有用 Lenis。</p>
+    <p class="muted">代價：整體會偏海洋和金融科技感，不是黑色太空；地球的藍色在青綠底上會變得不明顯。</p>
+  </div>
+  <div class="card">
+    <p class="stamp">C</p>
+    <h3>Lusion 當主調（反轉成暗色）</h3>
+    <p>3D 作品廊的動畫語法最強，曲線全站統一 <code>(.35,0,0,1)</code>／<code>(.4,0,.1,1)</code>。</p>
+    <p class="muted">代價：原站是淺紫灰底，反轉成暗色就失去它最有辨識度的部分，最後只剩動畫手法。</p>
+  </div>
+</div>
+<p class="muted" style="margin-top:16px">字體：參考站的 Whyte Inktrap、Aeonik、Matter 都是付費字體。本頁用的是免費替代：Geist / Geist Mono（OFL）、Instrument Serif、中文用 Noto Sans TC。要不要買授權由你決定。</p>
+
+<!-- ============ 4. MASCOT ============ -->
+<h2>4 · Original character · two directions</h2>
+<p class="muted">原創角色「太空技師」：圓頭盔、帶 HUD 單眼鏡片的面罩、背包天線、手腕螢幕、胸前波形面板、背包噴射火焰。這些借自你那張圖的科技元素，但完全沒有 Mario 的帽子、M 標誌、鬍子、吊帶褲和配色。拖曳可以旋轉。造型細節、名字和配色都還能改，這裡只是比較兩種方向。</p>
+<div class="grid g2" style="margin-top:24px">
+  <div><div class="stage" id="voxel"><span class="stamp">A · Voxel (pixel → 3D)</span></div>
+    <p class="muted">和你的像素圖同一個畫風，模型可以直接從像素圖延伸。檔案小（同色方塊用 instancing 一次畫完），風格辨識度高。</p></div>
+  <div><div class="stage" id="smooth"><span class="stamp">B · Smooth 3D</span></div>
+    <p class="muted">材質質感高、表情可以做細。代價：要在 Blender 建模，而且要先畫正面、側面、背面的設定圖；檔案較大，手機載入成本較高。</p></div>
+</div>
+
+<!-- ============ 5. STORYBOARD ============ -->
+<h2>5 · Hero storyboard · draft</h2>
+<p class="muted">首頁滾動 0% → 100% 拆成 6 個關鍵畫面。我對你描述的理解是：近處角色站在畫面上、名字跟著縮放，接著<strong>角色和地球一起往後退</strong>，整體越來越暗。理解錯了請直接改表格裡的數字。這張表之後會直接拿來當 GSAP 時間軸的參數。</p>
+<div class="frames" id="frames" style="margin-top:24px"></div>
+<div class="card" style="margin-top:16px;overflow-x:auto;padding:8px 16px"><table>
+<thead><tr><th>Frame</th><th>Scroll</th><th>Character height</th><th>Name scale</th><th>Earth diameter</th><th>Brightness</th><th>What happens</th></tr></thead>
+<tbody id="sbtable"></tbody></table></div>
+
+<!-- ============ 6. DECISIONS ============ -->
+<h2>6 · 需要你決定</h2>
+<div class="card" id="asks">
+  <div class="ask"><b>STYLE</b>主調用 A、B 還是 C（或其他組合）？</div>
+  <div class="ask"><b>CHAR</b>角色走 Voxel 還是 Smooth？角色名字和主色要改嗎？</div>
+  <div class="ask"><b>BOARD</b>分鏡的理解對嗎？角色最後是跟著地球退到遠方，還是留在畫面角落當導覽？</div>
+  <div class="ask"><b>NAME</b>首頁名字要顯示「Wallace Chen」（取自 GitHub 個人檔案）嗎？中文版要顯示中文姓名嗎？</div>
+  <div class="ask"><b>ORDER</b>專案排序，以及 pionex-tg-bot 要獨立一則，還是併進 Ora Probata 的故事？</div>
+  <div class="ask"><b>FACTS</b>各案例下方黃色的缺漏項目。</div>
+  <div class="ask"><b>CONTACT</b>聯絡方式要放哪些（Email、LinkedIn、履歷 PDF）？</div>
+</div>
+</main>
+
+<script>
+/* ---------- tokens (refero fonts/colors + measured motion) ---------- */
+const T=[
+ ["te","teenage engineering","te-20 (100/300), te-40","#f6f8f7 #000000 #0f0e12 #b2b2b2 #0071bb","ease-out(3) · (.6,.2,0,.8)","0.5s · 0.2s · 0.15s","None. Hairline UI, zero radius"],
+ ["analogue","Analogue","circularXx 400–500, display 53px / lh .8","#000000 #ffffff #e5e7eb #bfbfbf","(0,0,.2,1)(16) · (.4,0,.2,1)(5)","0.3s · 0.15s · 40s linear marquee","Next.js; products rotated ±20°"],
+ ["mercury","Mercury","arcadia / arcadiaDisplay 360–530","#171721 #1e1e2a #5266eb #ededf3","(0,0,.2,1)(109) · (.4,0,.2,1)(51) · sheet: (.16,0,.13,1)(15)","0.3s · 0.15s · 0.5s","Next.js; native smooth scroll; nav blur on scroll"],
+ ["vercel","Vercel","Geist Sans / Geist Mono","#fafafa #171717 #4d4d4d #297a3a","(.4,0,.2,1)(139) · sheet: (.16,1,.3,1) (.32,.72,0,1)","0.1s · 0.15s · 0.2s","Next.js; canvas hero (1 WebGL)"],
+ ["auros","Auros","Matter 400/500, display 96px","#012624 #003734 #ffffff #bbc7c6 #fde9ff","ease-in-out(31) · (.625,.05,0,1)","0.2s · 0.6s","Lenis; 6 canvases incl. particle sphere"],
+ ["lusion","Lusion","Aeonik 400/500 · display 144px / lh .9 · LusionMono","#f0f1fa #000000 #2b2e3a #1a2ffb #c1ff00","(.4,0,.1,1)(40) · (.35,0,0,1)(22) · anim (.1,0,.1,1)","0.4s · 0.5s · 0.3s · 3s","Astro; full-viewport WebGL; loading counter"],
+ ["dope","dope.security","Whyte Inktrap · GrandSlang italic · Inktrap Mono","#090909 #f7f9fa #828384 #af50ff #e1bdff","(.23,1,.32,1)(8) · sheet: (.25,.46,.45,.94)(12) (.165,.84,.44,1)(10)","0.1s · 0.2s · 0.6s","Swiper; nav blur(10px); violet glow"],
+ ["ibio","Integrated Bio","Aspekta 400 · hero 158px · Roboto Mono","#222f30 #f7f7f5 #cef79e #4d5757","(.25,1,.5,1)(32) · (.16,1,.3,1)(24) · (.76,0,.24,1)","0.6s(44) · 0.3s","GSAP + ScrollTrigger + Lenis; WebGL hero"],
+ ["nile","Nile","Aeonik 400–700 · ui-monospace","#0e0e0e #1c1c1c #6fe2ff #ffba6a #d8d3ff","(.4,0,.2,1)(29) · ease-in-out(12)","0.15s · 0.4s · 5s","Next.js; typewriter headline"]];
+document.getElementById('tokens').innerHTML=T.map(([k,n,f,p,e,d,m])=>`<tr><td><img class="shot" src="refs/${k}.jpg" alt="${n} homepage" loading="lazy"><b>${n}</b></td><td>${f}</td><td>${p.split(' ').map(c=>`<span class="sw" style="background:${c}" title="${c}"></span>`).join('')}<br><code>${p}</code></td><td><code>${e}</code></td><td><code>${d}</code></td><td>${m}</td></tr>`).join('');
+
+/* ---------- cases ---------- */
+let data, lang='en';
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function renderCases(){
+  const L=lang==='en'?{p:'Problem',c:'Constraints',d:'Decisions',e:'Evidence',s:'Stack'}:{p:'問題',c:'限制',d:'關鍵決策',e:'成果',s:'技術'};
+  document.getElementById('cases').innerHTML=data.projects.map((x,i)=>{const t=x[lang];return `<article class="card case">
+   <p class="stamp">${String(i+1).padStart(2,'0')} · <a href="${x.repo}">repo</a>${x.link?` · <a href="${x.link}">link</a>`:''}</p>
+   <h3 style="font-size:28px;letter-spacing:-.02em">${esc(t.title)}</h3><p class="muted" style="margin:0">${esc(t.tagline)}</p>
+   <dl><dt>${L.p}</dt><dd>${esc(t.problem)}</dd><dt>${L.c}</dt><dd>${esc(t.constraints)}</dd>
+   <dt>${L.d}</dt><dd><ul>${t.decisions.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></dd>
+   <dt>${L.e}</dt><dd class="ev">${t.evidence.map(v=>`<span>${esc(v.label)}<b>${esc(v.value)}</b></span>`).join('')}</dd>
+   <dt>${L.s}</dt><dd class="muted">${x.stack.join(' · ')}</dd></dl>
+   ${x.missing.map(m=>`<div class="ask"><b>MISSING</b>${esc(m)}</div>`).join('')}</article>`}).join('');
+}
+fetch('../content/projects.json').then(r=>r.json()).then(j=>{data=j;renderCases()});
+document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;document.querySelectorAll('.toggle button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCases()});
+
+/* ---------- storyboard (single source of truth for the GSAP timeline later) ---------- */
+const SB=[
+ {f:'F0',p:0,  ch:62,ns:1.00,ed:260,br:1.00,cx:50,et:0.86,ny:0.42,txt:'Hero：角色站在前景，名字大到滿版、壓在角色後方，畫面下方是地球的地平線弧。'},
+ {f:'F1',p:15, ch:50,ns:0.78,ed:150,br:0.88,cx:50,et:0.7,ny:0.3,txt:'開始往後拉：名字縮小並往上移，地球從地平線變成看得到大部分球體。'},
+ {f:'F2',p:35, ch:34,ns:0.55,ed:70, br:0.70,cx:50,et:0.5,ny:0.16,txt:'整顆地球入鏡；角色站在地球上方一起後退；副標題（你是誰、做什麼）淡入。'},
+ {f:'F3',p:55, ch:20,ns:0.40,ed:38, br:0.50,cx:50,et:0.52,ny:0.13,txt:'名字退成次要；星點變多；「Selected work」標籤進場。'},
+ {f:'F4',p:78, ch:9, ns:0.22,ed:16, br:0.30,cx:50,et:0.55,ny:0.1,txt:'名字收進左上角導覽列；角色和地球縮成遠方的一組。'},
+ {f:'F5',p:100,ch:3, ns:0.00,ed:6,  br:0.15,cx:50,et:0.55,ny:0.1,txt:'地球剩一個小點、背景接近全黑，專案區接手畫面。'}];
+const frame=s=>{const W=320,H=180,R=s.ed/100*H/2,top=s.et*H,cy=top+R,ch=s.ch/100*H,g=Math.round(s.br*255);
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${s.f} at ${s.p}% scroll"><rect width="${W}" height="${H}" fill="#05060a"/>
+ <defs><radialGradient id="e${s.f}" cx=".4" cy=".3"><stop offset="0" stop-color="#4b8fd6"/><stop offset=".75" stop-color="#173a66"/><stop offset="1" stop-color="#6fe2ff"/></radialGradient></defs>
+ ${Array.from({length:40},(_,i)=>`<circle cx="${(i*i*37+i*71)%W}" cy="${(i*i*13+i*29)%H}" r="${i%5?0.6:1}" fill="#fff" opacity="${0.25+0.6*(1-s.br)}"/>`).join('')}
+ ${s.ns>0?`<text x="${W/2}" y="${s.ny*H}" text-anchor="middle" fill="rgb(${g},${g},${g})" font-family="Geist" font-size="${46*s.ns}" letter-spacing="-1">WALLACE CHEN</text>`:`<text x="10" y="16" fill="#aaa" font-family="Geist Mono" font-size="8">WALLACE CHEN</text>`}
+ <circle cx="${W/2}" cy="${cy}" r="${R}" fill="url(#e${s.f})" opacity="${s.br}"/>
+ <rect x="${W/2-ch*0.2}" y="${top-ch}" width="${ch*0.4}" height="${ch}" rx="${ch*0.18}" fill="#e8ecf2" opacity="${s.br}"/>
+ <circle cx="${W/2+ch*0.06}" cy="${top-ch*0.8}" r="${Math.max(0.8,ch*0.05)}" fill="#6fe2ff"/>
+ <rect width="${W}" height="${H}" fill="#000" opacity="${(1-s.br)*0.45}"/>
+ <text x="8" y="${H-8}" fill="#6fe2ff" font-family="Geist Mono" font-size="9">${s.f} · ${s.p}%</text></svg>`};
+document.getElementById('frames').innerHTML=SB.map(frame).join('');
+document.getElementById('sbtable').innerHTML=SB.map(s=>`<tr><td><code>${s.f}</code></td><td><code>${s.p}%</code></td><td><code>${s.ch}vh</code></td><td><code>${s.ns.toFixed(2)}×</code></td><td><code>${s.ed}vh</code></td><td><code>${Math.round(s.br*100)}%</code></td><td>${s.txt}</td></tr>`).join('');
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const C={suit:0xe8ecf2,dark:0x2a2f3a,glass:0x0c1220,cyan:0x6fe2ff,orange:0xff7a3d,boot:0x1b1e26};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function stage(id,build){
+  const el=document.getElementById(id), r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2)); r.toneMapping=THREE.ACESFilmicToneMapping; el.appendChild(r.domElement);
+  const s=new THREE.Scene(), cam=new THREE.PerspectiveCamera(32,1,.1,500);
+  s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture; s.environmentIntensity=.35;
+  const key=new THREE.DirectionalLight(0xffffff,2.2); key.position.set(3,5,4); s.add(key);
+  const rim=new THREE.DirectionalLight(0x6fe2ff,3); rim.position.set(-4,2,-5); s.add(rim);
+  s.add(new THREE.AmbientLight(0x8899bb,.5));
+  const g=build(); s.add(g);
+  const box=new THREE.Box3().setFromObject(g), c=box.getCenter(new THREE.Vector3()), h=box.getSize(new THREE.Vector3()).y;
+  g.position.sub(c); cam.position.set(h*.9,h*.25,h*2.1);
+  const ctl=new OrbitControls(cam,r.domElement); ctl.enableZoom=false; ctl.autoRotate=!reduce; ctl.autoRotateSpeed=1.6; ctl.enableDamping=true;
+  const fit=()=>{const w=el.clientWidth,hh=el.clientHeight;r.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()};
+  new ResizeObserver(fit).observe(el); fit();
+  const y0=g.position.y; r.setAnimationLoop(t=>{if(!reduce)g.position.y=y0+Math.sin(t/900)*h*.015; ctl.update(); r.render(s,cam)});
+}
+
+/* A: voxel. ponytail: shapes are filled procedurally; a real model would come from MagicaVoxel (.vox) */
+stage('voxel',()=>{
+  const V=new Map(), put=(x,y,z,c)=>V.set(`${x},${y},${z}`,c);
+  const box=(x0,x1,y0,y1,z0,z1,c)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)put(x,y,z,c)};
+  box(-4,-1,0,1,-2,2,C.boot); box(1,4,0,1,-2,2,C.boot);           // boots
+  box(-4,-1,2,6,-2,1,C.dark); box(1,4,2,6,-2,1,C.dark);            // legs
+  box(-5,5,7,15,-3,3,C.suit); box(-5,5,7,7,-3,3,C.dark);           // torso + belt
+  box(-3,3,9,13,4,4,C.dark);                                        // chest panel
+  [[-2,10],[-1,12],[0,11],[1,13],[2,10],[0,9]].forEach(([x,y])=>put(x,y,4,C.cyan)); // waveform
+  box(-8,-6,8,14,-1,1,C.suit); box(-8,-6,6,7,-1,1,C.suit); box(-8,-6,8,8,-1,1,C.cyan); // left arm + wrist screen
+  box(6,8,13,20,-1,1,C.suit); box(6,8,14,14,-1,1,C.cyan); box(5,9,21,23,-1,1,C.suit); // right arm raised, glove
+  box(-4,4,8,16,-6,-4,C.dark); box(3,3,17,25,-5,-5,C.dark); put(3,26,-5,C.cyan);       // backpack + antenna
+  box(-3,-2,5,7,-5,-5,C.orange); box(2,3,5,7,-5,-5,C.orange); put(-3,4,-5,0xffc36b); put(3,4,-5,0xffc36b); // thrusters
+  for(let x=-6;x<=6;x++)for(let y=-6;y<=6;y++)for(let z=-6;z<=6;z++){const d=x*x+y*y+z*z; if(d<=36&&d>20){
+    let c=C.suit; if(z>=2&&y>=-2&&y<=2&&x>=-4&&x<=4)c=C.glass; if(z>=2&&y>=-1&&y<=1&&x>=1&&x<=3)c=C.cyan; if(x>=-1&&x<=1&&y>=3)c=C.orange; put(x,y+22,z,c)}}
+  const byColor={}; V.forEach((c,k)=>(byColor[c]??=[]).push(k.split(',').map(Number)));
+  const g=new THREE.Group(), geo=new THREE.BoxGeometry(.96,.96,.96), m4=new THREE.Matrix4();
+  for(const [c,list] of Object.entries(byColor)){const col=+c, glow=col===C.cyan||col===C.orange||col===0xffc36b;
+    const mesh=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:col===C.glass?.15:.7,metalness:col===C.dark?.4:0,emissive:glow?col:0,emissiveIntensity:glow?1.4:0}),list.length);
+    list.forEach((p,i)=>mesh.setMatrixAt(i,m4.makeTranslation(...p))); g.add(mesh)}
+  return g;
+});
+
+/* B: smooth, built from primitives as a stand-in for a Blender model */
+stage('smooth',()=>{
+  const g=new THREE.Group(), M=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.35,clearcoat:.6,...o});
+  const add=(geo,mat,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,0,rz);g.add(m);return m};
+  const suit=M(C.suit), dark=M(C.dark,{metalness:.5,roughness:.4}), cyan=M(C.cyan,{emissive:C.cyan,emissiveIntensity:1.5});
+  add(new THREE.CapsuleGeometry(.32,.7,8,16),dark,-.38,.55,0); add(new THREE.CapsuleGeometry(.32,.7,8,16),dark,.38,.55,0);
+  add(new THREE.SphereGeometry(.36,24,16),M(C.boot),-.38,.12,.08).scale.set(1,.6,1.3); add(new THREE.SphereGeometry(.36,24,16),M(C.boot),.38,.12,.08).scale.set(1,.6,1.3);
+  add(new THREE.CapsuleGeometry(.78,.8,12,24),suit,0,1.75,0);
+  add(new THREE.TorusGeometry(.8,.07,8,40),dark,0,1.2,0,Math.PI/2);
+  add(new THREE.BoxGeometry(.8,.5,.08),dark,0,1.9,.76); add(new THREE.BoxGeometry(.6,.05,.02),cyan,0,1.9,.81);
+  add(new THREE.CapsuleGeometry(.2,.8,8,16),suit,-1,1.6,0,0,-.35); add(new THREE.SphereGeometry(.26,20,16),suit,-1.18,1.08,0);
+  add(new THREE.CylinderGeometry(.23,.23,.14,20),cyan,-1.12,1.27,0,0,-.35);
+  add(new THREE.CapsuleGeometry(.2,.8,8,16),suit,1.05,2.4,0,0,-.5); add(new THREE.SphereGeometry(.28,20,16),suit,1.3,2.95,0);
+  add(new THREE.CylinderGeometry(.23,.23,.14,20),cyan,1.2,2.68,0,0,-.5);
+  add(new THREE.BoxGeometry(1.2,1.2,.55),dark,0,1.85,-.85); add(new THREE.CylinderGeometry(.03,.03,1.1),dark,.4,3,-.95);
+  add(new THREE.SphereGeometry(.07,12,8),cyan,.4,3.58,-.95);
+  [-.3,.3].forEach(x=>add(new THREE.ConeGeometry(.12,.45,16),M(C.orange,{emissive:C.orange,emissiveIntensity:2,transparent:true,opacity:.9}),x,1,-.95,Math.PI));
+  add(new THREE.SphereGeometry(.95,40,32),suit,0,3.2,0);
+  add(new THREE.SphereGeometry(.97,40,32,Math.PI*.15,Math.PI*.7,Math.PI*.36,Math.PI*.26),M(C.glass,{roughness:.05,metalness:.2,clearcoat:1}),0,3.2,0).rotation.y=0;
+  add(new THREE.TorusGeometry(.14,.035,8,24),cyan,.32,3.22,.93);
+  add(new THREE.TorusGeometry(.97,.06,8,48,Math.PI),M(C.orange),0,3.2,0).rotation.y=Math.PI/2;
+  return g;
+});
+</script>
+</body>
+</html>

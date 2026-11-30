@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLB review</title>
+<style>
+body{margin:0;background:#090909;color:#f7f9fa;font:14px system-ui,-apple-system,"PingFang TC",sans-serif}
+main{padding:24px} .row{display:flex;gap:8px;flex-wrap:wrap} figure{margin:0;background:#111114;border:1px solid #26262a;border-radius:10px;overflow:hidden}
+figure canvas,figure img{display:block;height:520px;width:auto} figcaption{padding:6px 10px;color:#8b8c90;font:12px ui-monospace,monospace}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><main>
+<div class="row" id="out"></div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), file = q.get('f'), ref = q.get('ref');
+const W = +(q.get('w') || 390), H = +(q.get('h') || 520), dpr = 2, clear = q.has('transparent');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: clear });
+renderer.setPixelRatio(dpr); renderer.setSize(W, H); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); if (!clear) scene.background = new THREE.Color(0x2a2b30);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const gltf = await new GLTFLoader().loadAsync(file); const m = gltf.scene; scene.add(m);
+// optional texture overrides: &map=<png>&emis=<png> (baked projections)
+const tl = new THREE.TextureLoader(), tex = async (u) => { const t = await tl.loadAsync(u); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; return t; };
+if (q.get('map') || q.get('emis')) { const map = q.get('map') && await tex(q.get('map')), emis = q.get('emis') && await tex(q.get('emis'));
+  m.traverse((o) => { if (!o.isMesh) return; if (map) o.material.map = map; if (emis) { o.material.emissiveMap = emis; o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveIntensity = 1.4; } o.material.needsUpdate = true; }); }
+const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+const cam = new THREE.PerspectiveCamera(22, W / H, 0.01, 50);
+function shot(deg, label, zoom = 1, cy = c.y, h = size.y) {
+  const a = THREE.MathUtils.degToRad(deg), d = (h * 0.62 / zoom) / Math.tan(THREE.MathUtils.degToRad(11));
+  cam.position.set(c.x + d * Math.sin(a), cy, c.z + d * Math.cos(a)); cam.lookAt(c.x, cy, c.z);
+  renderer.render(scene, cam);
+  const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr; cv.getContext('2d').drawImage(renderer.domElement, 0, 0);
+  const f = document.createElement('figure'); f.append(cv); f.insertAdjacentHTML('beforeend', `<figcaption>${label}</figcaption>`); document.querySelector('#out').append(f);
+}
+const headY = box.max.y - size.y * 0.16;
+if (ref) { const f = document.createElement('figure'); f.innerHTML = `<img src="${ref}"><figcaption>reference</figcaption>`; document.querySelector('#out').append(f); }
+if (q.get('only') === 'icon') { shot(+(q.get('deg') || 12), 'icon', +(q.get('zoom') || 3.6), box.max.y - size.y * +(q.get('hy') || 0.13)); document.body.dataset.ready = '1'; throw 0; }
+shot(0, 'front 0°'); shot(180, 'back 180°'); shot(35, '¾ 35°'); shot(90, 'side 90°');
+shot(0, 'face 0°', 4.2, headY); shot(30, 'face 30°', 4.2, headY); shot(-30, 'face -30°', 4.2, headY);
+let tris = 0; m.traverse((o) => o.isMesh && (tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3));
+document.body.dataset.info = JSON.stringify({ size: size.toArray().map((v) => +v.toFixed(3)), tris });
+document.body.dataset.ready = '1';
+</script></body></html>
