@@ -11,54 +11,26 @@ ScrollTrigger.config({ autoRefreshEvents: 'visibilitychange,DOMContentLoaded,res
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------------- i18n ---------------- */
-const UI = {
-  en: {
-    skip: 'Skip to work', 'nav.work': 'Work', 'nav.contact': 'Contact', 'nav.resume': 'Résumé',
-    'hud.orbit': 'Low Earth orbit', 'hud.signal': 'Signal acquired', 'hud.scroll': 'Scroll to leave orbit ↓',
-    'hero.sub': 'I build AI tools, Apple-platform apps and research systems that have to prove they work.',
-    'work.stamp': 'Mission log · 6 projects', 'work.title1': 'Selected', 'work.title2': ' work', // the space lives in the EN string: Chinese headings have none
-    'contact.stamp': 'Open channel', 'contact.title1': "Let's", 'contact.title2': ' talk.',
-    'footer.credit': 'Earth imagery: NASA Visible Earth (Blue Marble, Black Marble). Character and site are original work.',
-    problem: 'Problem', constraints: 'Constraints', decisions: 'Key decisions', evidence: 'Evidence', stack: 'Stack',
-    repo: 'Source', site: 'Website', paper: 'Paper', example: 'Example conversation from the README',
-  },
-  zh: {
-    skip: '跳到作品', 'nav.work': '作品', 'nav.contact': '聯絡', 'nav.resume': '履歷',
-    'hud.orbit': '近地軌道', 'hud.signal': '訊號已連線', 'hud.scroll': '往下捲動，離開軌道 ↓',
-    'hero.sub': '打造 AI 工具、Apple App，以及經得起驗證的研究系統。',
-    'work.stamp': '任務日誌 · 6 個專案', 'work.title1': '精選', 'work.title2': '作品',
-    'contact.stamp': '開放頻道', 'contact.title1': '聯絡我', 'contact.title2': '',
-    'footer.credit': '地球影像：NASA Visible Earth（Blue Marble、Black Marble）。角色與網站為原創作品。',
-    problem: '問題', constraints: '限制', decisions: '關鍵決策', evidence: '成果', stack: '技術',
-    repo: '原始碼', site: '網站', paper: '論文', example: 'README 中的對話範例',
-  },
+/* ---------------- labels (English only) ---------------- */
+const L = {
+  problem: 'Problem', constraints: 'Constraints', decisions: 'Key decisions', evidence: 'Evidence',
+  repo: 'Source', site: 'Website', paper: 'Paper', example: 'Example conversation from the README (translated)',
 };
-let lang = localStorage.getItem('lang') === 'zh' ? 'zh' : 'en';
-
-function setLang(l) {
-  lang = l; localStorage.setItem('lang', l);
-  document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
-  document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = UI[l][el.dataset.i18n]));
-  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === l));
-  renderCases();
-}
-document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
 /* ---------------- case studies ---------------- */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const TG = `You:  「幫我用 50 USDT 開個 BTC 網格，AI 建議的參數」
+const TG = `You:  "Open a BTC grid bot with 50 USDT, using the AI-suggested settings"
 Bot:  ① Fetches BTC/USDT price
       ② Checks your balance
       ③ Gets AI-recommended grid range
       ④ Validates parameters
       ⑤ Shows you a summary and waits for confirmation
-You:  「確認」
+You:  "Confirm"
 Bot:  ✅ Grid bot created — ID: bu_xxxxxxxx`;
 
 function media(x) {
-  if (!x.media.length) return `<figure data-clip class="overflow-hidden rounded-[14px] border border-line bg-panel p-6 md:p-10"><pre class="overflow-x-auto font-mono text-[13px] leading-relaxed text-ink/90"><code>${esc(TG)}</code></pre><figcaption class="stamp mt-6 text-mute">${UI[lang].example}</figcaption></figure>`;
-  const img = (m, cls) => `<img src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.alt[lang])}" loading="lazy" decoding="async" class="${cls}">`;
+  if (!x.media.length) return `<figure data-clip class="overflow-hidden rounded-[14px] border border-line bg-panel p-6 md:p-10"><pre class="overflow-x-auto font-mono text-[13px] leading-relaxed text-ink/90"><code>${esc(TG)}</code></pre><figcaption class="stamp mt-6 text-mute">${L.example}</figcaption></figure>`;
+  const img = (m, cls) => `<img src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}" loading="lazy" decoding="async" class="${cls}">`;
   if (x.media[0].kind === 'phone') return `<div class="grid grid-cols-3 gap-3 md:gap-5">${x.media.map((m, i) => `<figure data-clip class="overflow-hidden rounded-[14px] border border-line bg-panel" style="transition-delay:${i * 90}ms">${img(m, 'w-full h-auto')}</figure>`).join('')}</div>`;
   const [first, ...rest] = x.media;
   return `<figure data-clip class="overflow-hidden rounded-[14px] border border-line bg-panel">${img(first, 'w-full h-auto')}</figure>
@@ -67,9 +39,8 @@ function media(x) {
 
 const COLS = { 1: '', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
 function renderCases() {
-  const L = UI[lang];
   $('#cases').innerHTML = data.projects.map((x, i) => {
-    const t = x[lang];
+    const t = x;
     const linkLabel = x.slug === 'fusionpalmid' ? L.paper : L.site;
     return `<article class="grid gap-10 md:grid-cols-12 md:gap-10" aria-labelledby="t-${x.slug}">
       <header class="md:col-span-4">
@@ -151,7 +122,7 @@ function heroFrame(p, hero) {
 }
 
 /* ---------------- boot ---------------- */
-setLang(lang);
+renderCases();
 let hero = null;
 
 if (reduced) {

@@ -118,10 +118,6 @@ log('reduced + axe');
   await page.addScriptTag({ path: path.resolve('node_modules/axe-core/axe.min.js') });
   const ax = await page.evaluate(() => axe.run(document, { resultTypes: ['violations'] }));
   R.axe = ax.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length }));
-  // same scan in Chinese
-  await page.click('[data-lang="zh"]');
-  const axZh = await page.evaluate(() => axe.run(document, { resultTypes: ['violations'] }));
-  R.axeZh = axZh.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length }));
   await ctx.close();
 }
 await browser.close();
@@ -152,7 +148,7 @@ const gates = [
   ['LCP < 2.5 s (mobile, median of 3)', R.lighthouse.lcp < 2500],
   ['CLS < 0.1', R.lighthouse.cls < 0.1],
   ['Reduced motion: hero is one screen, no smooth scroll, all content visible', R.reduced.heroHeight <= R.reduced.viewport && !R.reduced.lenis && R.reduced.hiddenReveals === 0],
-  ['axe: no critical or serious violations (EN + 中文)', ![...R.axe, ...R.axeZh].some((v) => ['critical', 'serious'].includes(v.impact))],
+  ['axe: no critical or serious violations', !R.axe.some((v) => ['critical', 'serious'].includes(v.impact))],
   ['Foot lock: planted foot drifts < 1 px on the rolling Earth in every frame', R.walk.frames.every((f) => f.slipPx < 1)],
   ['Storyboard: character, Earth and name within ±15% of target in every frame', R.frames.every((f) => [['ch', f.ch], ['ed', f.ed], ['ns', f.ns]].every(([k, t]) => t === 0 || Math.abs(f.got[k] - t) / t <= 0.15))],
 ];

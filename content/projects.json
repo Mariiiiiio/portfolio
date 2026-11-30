@@ -1,5 +1,5 @@
 {
-  "_status": "DRAFT for review. Every claim is sourced from the repo README / commits / local repo; `missing` lists what I could not source.",
+  "_status": "DRAFT for review. Every claim is sourced from the repo README / commits / local repo; `missing` lists what I could not source. English only since 2026-11-30. FusionPalmID publications from the LinkedIn profile export.",
   "projects": [
     {
       "slug": "fusionpalmid",
@@ -12,83 +12,54 @@
         "OpenCV",
         "PyTorch"
       ],
+      "title": "FusionPalmID",
+      "tagline": "Contactless biometric authentication that fuses palm print and palm vein images.",
       "media": [
         {
           "src": "/projects/fusionpalmid-1.webp",
           "kind": "wide",
-          "alt": {
-            "en": "Pipeline: RGB palm print and NIR palm vein are enhanced, fused 20:80 and passed to YOLOv12",
-            "zh": "流程：RGB 掌紋與 NIR 掌靜脈分別增強，以 20:80 融合後交給 YOLOv12"
-          },
+          "alt": "Pipeline: RGB palm print and NIR palm vein are enhanced, fused 20:80 and passed to YOLOv12",
           "w": 1600,
           "h": 669
         },
         {
           "src": "/projects/fusionpalmid-2.webp",
           "kind": "square",
-          "alt": {
-            "en": "Detection result on a fused palm image",
-            "zh": "融合後掌部影像的偵測結果"
-          },
+          "alt": "Detection result on a fused palm image",
           "w": 1024,
           "h": 1024
         }
       ],
-      "en": {
-        "title": "FusionPalmID",
-        "tagline": "Contactless biometric authentication that fuses palm print and palm vein images.",
-        "problem": "Post-pandemic authentication needs to be contactless, and a palm print on its own can be imitated.",
-        "constraints": "Two sensors with very different images: an RGB lens for the palm print and a near-infrared (NIR) lens for the veins underneath the skin, which are hard to forge.",
-        "decisions": [
-          "Enhanced each modality on its own terms: Real-ESRGAN super-resolution for the palm print, gamma correction for the vein image.",
-          "Fused the two images at a 20:80 print-to-vein ratio, chosen experimentally.",
-          "Benchmarked YOLOv10, v11 and v12 at 1024 px against CNN and VGG16 baselines before selecting YOLOv12."
-        ],
-        "evidence": [
-          {
-            "label": "Peer-reviewed article, Springer",
-            "value": "s00371-025-04275-z"
-          },
-          {
-            "label": "mAP@50",
-            "value": "0.964"
-          },
-          {
-            "label": "mAP@50-95",
-            "value": "0.923"
-          }
-        ]
-      },
-      "zh": {
-        "title": "FusionPalmID",
-        "tagline": "融合掌紋與掌靜脈影像的非接觸式生物辨識。",
-        "problem": "後疫情時代的身分驗證需要非接觸，而單靠掌紋容易被仿冒。",
-        "constraints": "兩種感測器的影像差異很大：RGB 鏡頭拍掌紋，近紅外線（NIR）鏡頭拍皮下難以偽造的靜脈。",
-        "decisions": [
-          "兩種影像各自前處理：掌紋用 Real-ESRGAN 超解析，靜脈用 Gamma 校正增強。",
-          "以實驗決定的 20:80（掌紋：靜脈）比例融合。",
-          "在 1024 px 下比較 YOLOv10、v11、v12 與 CNN、VGG16 基準，最後選用 YOLOv12。"
-        ],
-        "evidence": [
-          {
-            "label": "Springer 期刊論文",
-            "value": "s00371-025-04275-z"
-          },
-          {
-            "label": "mAP@50",
-            "value": "0.964"
-          },
-          {
-            "label": "mAP@50-95",
-            "value": "0.923"
-          }
-        ]
-      },
+      "problem": "Post-pandemic authentication needs to be contactless, and a palm print on its own can be imitated.",
+      "constraints": "Two sensors with very different images: an RGB lens for the palm print and a near-infrared (NIR) lens for the veins underneath the skin, which are hard to forge.",
+      "decisions": [
+        "Enhanced each modality on its own terms: Real-ESRGAN super-resolution for the palm print, gamma correction for the vein image.",
+        "Fused the two images at a 20:80 print-to-vein ratio, chosen experimentally.",
+        "Benchmarked YOLOv10, v11 and v12 at 1024 px against CNN and VGG16 baselines before selecting YOLOv12."
+      ],
+      "evidence": [
+        {
+          "label": "Peer-reviewed article in The Visual Computer (Springer)",
+          "value": "s00371-025-04275-z"
+        },
+        {
+          "label": "mAP@50",
+          "value": "0.964"
+        },
+        {
+          "label": "mAP@50-95",
+          "value": "0.923"
+        },
+        {
+          "label": "Journal + IEEE conference papers (The Visual Computer; Journal of Information and Communication Engineering)",
+          "value": "2 + 2"
+        }
+      ],
       "missing": [
         "Your role on the paper (the README lists 5 authors; which one are you and what did you own?)",
-        "Journal name and publication date (the DOI prefix s00371 is The Visual Computer; please confirm)",
         "What the README table column 'Speed(s) RTX4070Ti' (2303 / 1258 / 1620) measures: training time or something else",
-        "Dataset size (number of subjects / images)"
+        "Dataset size (number of subjects / images)",
+        "Publication date of The Visual Computer article"
       ]
     },
     {
@@ -104,90 +75,51 @@
         "SEC EDGAR",
         "Claude Code"
       ],
+      "title": "Ora Probata",
+      "tagline": "An evidence-first investing workstation: a signal only reaches the screen after it has proven itself.",
       "media": [
         {
           "src": "/projects/ora-probata-1.webp",
           "kind": "wide",
-          "alt": {
-            "en": "Ora Probata Today page with plans, positions and events",
-            "zh": "Ora Probata 的 Today 頁：交易計畫、持倉與事件"
-          },
+          "alt": "Ora Probata Today page with plans, positions and events",
           "w": 1360,
           "h": 860
         },
         {
           "src": "/projects/ora-probata-2.webp",
           "kind": "wide",
-          "alt": {
-            "en": "Live radar page",
-            "zh": "即時雷達頁"
-          },
+          "alt": "Live radar page",
           "w": 1360,
           "h": 860
         }
       ],
-      "en": {
-        "title": "Ora Probata",
-        "tagline": "An evidence-first investing workstation: a signal only reaches the screen after it has proven itself.",
-        "problem": "Most signal tools say \"buy now\". None of them first answer whether the signal ever actually worked.",
-        "constraints": "No paid data, no exchange keys, paper trading only, and it runs on a laptop that sleeps.",
-        "decisions": [
-          "Every strategy must pass a backtest, a first-half vs second-half consistency check, out-of-sample validation and a retest on tradable instruments. Most of 45 research rounds ended in rejection.",
-          "Reported the honest number: a 50–54%/yr backtest rebuilt without selection hindsight and with delisted names kept became 32–34%/yr.",
-          "Learning rules may only lower risk (halve or pause a lagging strategy); raising it needs statistical evidence.",
-          "Three replay tests drive production code with real candles and reconcile trade by trade with the research simulation.",
-          "All state is JSON/JSONL files; one WebSocket for 52 symbols; candle replay catches up after the laptop sleeps."
-        ],
-        "evidence": [
-          {
-            "label": "Research rounds",
-            "value": "45"
-          },
-          {
-            "label": "Markets scanned every 20 s",
-            "value": "~900"
-          },
-          {
-            "label": "Replay vs research difference",
-            "value": "0"
-          },
-          {
-            "label": "Quote stream p50 latency",
-            "value": "~75 ms"
-          }
-        ]
-      },
-      "zh": {
-        "title": "Ora Probata",
-        "tagline": "證據優先的投資工作站：訊號必須先證明自己，才會出現在畫面上。",
-        "problem": "多數訊號工具只說「現在買」，卻沒先回答這個訊號到底有沒有用過。",
-        "constraints": "不用付費資料、不需交易所金鑰、只做模擬交易，而且跑在會睡眠的筆電上。",
-        "decisions": [
-          "每個策略都要通過回測、前後半段一致性、樣本外驗證，以及在可交易標的上重測。45 輪研究裡大多數想法被淘汰。",
-          "誠實回報數字：年化 50–54% 的回測，去掉選股後見之明並保留下市股票後重建，結果是 32–34%。",
-          "學習規則只能降低風險（減半或暫停落後的策略），要提高風險必須有統計證據。",
-          "三個重播測試用真實 K 線驅動正式程式碼，逐筆與研究模擬對帳。",
-          "所有狀態存成 JSON/JSONL 檔；一條 WebSocket 訂閱 52 檔；筆電喚醒後以 K 線重播補帳。"
-        ],
-        "evidence": [
-          {
-            "label": "研究輪數",
-            "value": "45"
-          },
-          {
-            "label": "每 20 秒掃描市場數",
-            "value": "~900"
-          },
-          {
-            "label": "重播與研究的差異",
-            "value": "0"
-          },
-          {
-            "label": "報價串流 p50 延遲",
-            "value": "~75 ms"
-          }
-        ]
-      },
+      "problem": "Most signal tools say \"buy now\". None of them first answer whether the signal ever actually worked.",
+      "constraints": "No paid data, no exchange keys, paper trading only, and it runs on a laptop that sleeps.",
+      "decisions": [
+        "Every strategy must pass a backtest, a first-half vs second-half consistency check, out-of-sample validation and a retest on tradable instruments. Most of 45 research rounds ended in rejection.",
+        "Reported the honest number: a 50–54%/yr backtest rebuilt without selection hindsight and with delisted names kept became 32–34%/yr.",
+        "Learning rules may only lower risk (halve or pause a lagging strategy); raising it needs statistical evidence.",
+        "Three replay tests drive production code with real candles and reconcile trade by trade with the research simulation.",
+        "All state is JSON/JSONL files; one WebSocket for 52 symbols; candle replay catches up after the laptop sleeps."
+      ],
+      "evidence": [
+        {
+          "label": "Research rounds",
+          "value": "45"
+        },
+        {
+          "label": "Markets scanned every 20 s",
+          "value": "~900"
+        },
+        {
+          "label": "Replay vs research difference",
+          "value": "0"
+        },
+        {
+          "label": "Quote stream p50 latency",
+          "value": "~75 ms"
+        }
+      ],
       "missing": [
         "How long it has been running live (paper) and whether live results so far track the research"
       ]
@@ -205,70 +137,39 @@
         "Claude / Gemini API",
         "Keychain"
       ],
+      "title": "LectFolio",
+      "tagline": "Follow an English lecture live. Leave with notes in Traditional Chinese.",
       "media": [
         {
           "src": "/projects/lectfolio-1.webp",
           "kind": "wide",
-          "alt": {
-            "en": "English transcript with Traditional Chinese translation on the left, study notes with source times on the right",
-            "zh": "左邊是英文逐字稿與繁中翻譯，右邊是附原始時間點的學習筆記"
-          },
+          "alt": "English transcript with Traditional Chinese translation on the left, study notes with source times on the right",
           "w": 1600,
           "h": 1025
         }
       ],
-      "en": {
-        "title": "LectFolio",
-        "tagline": "Follow an English lecture live. Leave with notes in Traditional Chinese.",
-        "problem": "Traditional Chinese speaking students in English-taught classes fall behind while the lecture is happening, and their notes lose track of where each idea came from.",
-        "constraints": "Classes are private: no recordings, no developer server, App Store sandbox, and each user brings their own AI key.",
-        "decisions": [
-          "Speech recognition and translation run on-device; audio is never saved. Only text goes to the AI provider the user picked.",
-          "API keys live in the macOS Keychain and are only sent to their own provider.",
-          "Every note links back to the transcript moment it came from; AI changes arrive as suggestions and never overwrite the student's own edits.",
-          "A course glossary keeps terms translated the same way every time."
-        ],
-        "evidence": [
-          {
-            "label": "Status",
-            "value": "Coming to the Mac App Store"
-          },
-          {
-            "label": "Automated tests",
-            "value": "69"
-          },
-          {
-            "label": "Product site",
-            "value": "mariiiiiio.github.io/LectFolio"
-          }
-        ]
-      },
-      "zh": {
-        "title": "LectFolio 跟頻",
-        "tagline": "即時跟上英文課，下課帶走繁體中文筆記。",
-        "problem": "在全英文授課環境裡，母語是繁體中文的學生上課時跟不上，筆記也找不回每個重點是在哪一刻講的。",
-        "constraints": "課堂內容是私密的：不錄音、沒有開發者伺服器、要符合 App Store 沙盒，而且由使用者自備 AI 金鑰。",
-        "decisions": [
-          "語音辨識與翻譯都在本機完成，音訊不存檔；只有文字會送到使用者選的 AI 供應商。",
-          "API 金鑰存在 macOS 鑰匙圈，只送給它自己的供應商。",
-          "每條筆記都連回逐字稿裡的原始時間點；AI 的修改以建議呈現，不會覆蓋學生自己的編輯。",
-          "課程詞彙表讓專有名詞每次都翻譯一致。"
-        ],
-        "evidence": [
-          {
-            "label": "狀態",
-            "value": "即將上架 Mac App Store"
-          },
-          {
-            "label": "自動化測試",
-            "value": "69"
-          },
-          {
-            "label": "產品網站",
-            "value": "mariiiiiio.github.io/LectFolio"
-          }
-        ]
-      },
+      "problem": "Traditional Chinese speaking students in English-taught classes fall behind while the lecture is happening, and their notes lose track of where each idea came from.",
+      "constraints": "Classes are private: no recordings, no developer server, App Store sandbox, and each user brings their own AI key.",
+      "decisions": [
+        "Speech recognition and translation run on-device; audio is never saved. Only text goes to the AI provider the user picked.",
+        "API keys live in the macOS Keychain and are only sent to their own provider.",
+        "Every note links back to the transcript moment it came from; AI changes arrive as suggestions and never overwrite the student's own edits.",
+        "A course glossary keeps terms translated the same way every time."
+      ],
+      "evidence": [
+        {
+          "label": "Status",
+          "value": "Coming to the Mac App Store"
+        },
+        {
+          "label": "Automated tests",
+          "value": "69"
+        },
+        {
+          "label": "Product site",
+          "value": "mariiiiiio.github.io/LectFolio"
+        }
+      ],
       "missing": [
         "Results from your local experiments/asr-quality and asr-optimization folders: may I publish any numbers from them? (They are gitignored, so I treated them as private.)",
         "Any real-class usage: how many lectures you have used it in"
@@ -287,80 +188,46 @@
         "networkx",
         "Docker Compose"
       ],
+      "title": "Gradatim",
+      "tagline": "Agent skills that turn a dependency spreadsheet into a tested, deployable graph platform.",
       "media": [
         {
           "src": "/projects/gradatim-1.webp",
           "kind": "wide",
-          "alt": {
-            "en": "Gradatim: dependencies, revealed step by step",
-            "zh": "Gradatim：相依關係，一步一步揭示"
-          },
+          "alt": "Gradatim: dependencies, revealed step by step",
           "w": 1600,
           "h": 520
         },
         {
           "src": "/projects/gradatim-2.webp",
           "kind": "wide",
-          "alt": {
-            "en": "Downstream impact view: everything affected if a pump station goes down",
-            "zh": "下游影響分析：一座抽水站故障時受影響的所有項目"
-          },
+          "alt": "Downstream impact view: everything affected if a pump station goes down",
           "w": 1280,
           "h": 800
         }
       ],
-      "en": {
-        "title": "Gradatim",
-        "tagline": "Agent skills that turn a dependency spreadsheet into a tested, deployable graph platform.",
-        "problem": "Teams keep dependency knowledge in one huge spreadsheet where every row is a full path. People can read it, but nobody can quickly say what breaks when one asset fails.",
-        "constraints": "The spreadsheet has to stay the source people know (lossless round-trip), the assistant must never be able to write, and the result runs on the team's own MySQL or PostgreSQL.",
-        "decisions": [
-          "Shipped as seven Agent Skills: the user's agent writes a domain.yaml and generates a Django project, rather than a hosted product.",
-          "Every generated project is tested against networkx ground truth on the user's own database.",
-          "The query assistant's read-only status is enforced by the database account, not by the prompt.",
-          "Cycles are refused before they are written; export rebuilds the original spreadsheet losslessly."
-        ],
-        "evidence": [
-          {
-            "label": "Skills",
-            "value": "7"
-          },
-          {
-            "label": "CI",
-            "value": "GitHub Actions"
-          },
-          {
-            "label": "Works with",
-            "value": "Claude Code · Codex · Cursor · Gemini CLI · Copilot"
-          }
-        ]
-      },
-      "zh": {
-        "title": "Gradatim",
-        "tagline": "把相依關係試算表變成經過測試、可部署的圖譜平台的 Agent Skills。",
-        "problem": "團隊把相依知識放在一張巨大的試算表裡，每列是一條完整路徑。人看得懂，但沒人能很快說出某個資產故障時會壞掉什麼。",
-        "constraints": "試算表必須維持大家熟悉的樣子（可無損來回匯出）、查詢助理絕不能寫入，而且要跑在團隊自己的 MySQL 或 PostgreSQL 上。",
-        "decisions": [
-          "以七個 Agent Skills 交付：由使用者的 agent 寫出 domain.yaml 並產生 Django 專案，而不是做成託管服務。",
-          "每個產生的專案都在使用者自己的資料庫上，用 networkx 的標準答案驗證。",
-          "查詢助理的唯讀由資料庫帳號強制，不靠提示詞。",
-          "會造成循環的邊在寫入前就被拒絕；匯出可無損重建原始試算表。"
-        ],
-        "evidence": [
-          {
-            "label": "Skills 數",
-            "value": "7"
-          },
-          {
-            "label": "CI",
-            "value": "GitHub Actions"
-          },
-          {
-            "label": "支援",
-            "value": "Claude Code · Codex · Cursor · Gemini CLI · Copilot"
-          }
-        ]
-      },
+      "problem": "Teams keep dependency knowledge in one huge spreadsheet where every row is a full path. People can read it, but nobody can quickly say what breaks when one asset fails.",
+      "constraints": "The spreadsheet has to stay the source people know (lossless round-trip), the assistant must never be able to write, and the result runs on the team's own MySQL or PostgreSQL.",
+      "decisions": [
+        "Shipped as seven Agent Skills: the user's agent writes a domain.yaml and generates a Django project, rather than a hosted product.",
+        "Every generated project is tested against networkx ground truth on the user's own database.",
+        "The query assistant's read-only status is enforced by the database account, not by the prompt.",
+        "Cycles are refused before they are written; export rebuilds the original spreadsheet losslessly."
+      ],
+      "evidence": [
+        {
+          "label": "Skills",
+          "value": "7"
+        },
+        {
+          "label": "CI",
+          "value": "GitHub Actions"
+        },
+        {
+          "label": "Works with",
+          "value": "Claude Code · Codex · Cursor · Gemini CLI · Copilot"
+        }
+      ],
       "missing": [
         "The README says it is an independent, from-scratch implementation of an architecture. Can the portfolio say where the original need came from (e.g. an internship or job), or should it stay unnamed?"
       ]
@@ -379,90 +246,53 @@
         "Swift Charts",
         "WidgetKit"
       ],
+      "title": "Ratiocinator",
+      "tagline": "A local-first iPhone budget that answers how much you can spend right now.",
       "media": [
         {
           "src": "/projects/ratiocinator-1.webp",
           "kind": "phone",
-          "alt": {
-            "en": "Overview screen",
-            "zh": "總覽畫面"
-          },
+          "alt": "Overview screen",
           "w": 598,
           "h": 1300
         },
         {
           "src": "/projects/ratiocinator-2.webp",
           "kind": "phone",
-          "alt": {
-            "en": "Cash-flow stress test",
-            "zh": "現金流壓力測試"
-          },
+          "alt": "Cash-flow stress test",
           "w": 598,
           "h": 1300
         },
         {
           "src": "/projects/ratiocinator-3.webp",
           "kind": "phone",
-          "alt": {
-            "en": "Investments",
-            "zh": "投資模組"
-          },
+          "alt": "Investments",
           "w": 598,
           "h": 1300
         }
       ],
-      "en": {
-        "title": "Ratiocinator",
-        "tagline": "A local-first iPhone budget that answers how much you can spend right now.",
-        "problem": "Manual expense tracking is tedious, and a ledger alone never tells you how much you can safely spend or when you might run short.",
-        "constraints": "Financial records must stay on the phone: local-first, no third-party server, on-device processing for anything that reads photos.",
-        "decisions": [
-          "Five fast capture channels so logging takes seconds: keypad entry, background Vision OCR of payment screenshots, e-invoice QR scan, Apple Pay Shortcuts automation, and replying to the daily reminder.",
-          "A 90-day cash-flow forecast that finds the first date cash drops below the emergency fund, and grades a planned purchase green / yellow / red.",
-          "GRDB SQLite in an App Group so the widget reads the same database; quote lookups send only the ticker symbol.",
-          "16 vertical feature slices (View + @Observable ViewModel + Service)."
-        ],
-        "evidence": [
-          {
-            "label": "Forecast horizon",
-            "value": "90 days"
-          },
-          {
-            "label": "Capture channels",
-            "value": "5"
-          },
-          {
-            "label": "Product site",
-            "value": "mariiiiiio.github.io/Ratiocinator"
-          }
-        ]
-      },
-      "zh": {
-        "title": "Ratiocinator",
-        "tagline": "本地優先的 iPhone 記帳 App，回答「我現在還能花多少」。",
-        "problem": "手動記帳很麻煩，而且光有帳本也無法告訴你現在能安全花多少、什麼時候可能缺錢。",
-        "constraints": "財務紀錄必須留在手機上：本地優先、不經第三方伺服器，讀取照片的處理都在裝置上完成。",
-        "decisions": [
-          "五種快速記帳管道，幾秒就記完：鍵盤輸入、背景以 Vision OCR 掃描付款截圖、電子發票 QR、Apple Pay 捷徑自動化、直接回覆每日提醒。",
-          "90 天現金流預測，找出現金第一次低於緊急預備金的日期，並把一筆大額支出評為綠／黃／紅。",
-          "GRDB SQLite 放在 App Group，讓小工具讀同一個資料庫；查報價只送出股票代號。",
-          "16 個垂直功能切片（View + @Observable ViewModel + Service）。"
-        ],
-        "evidence": [
-          {
-            "label": "預測區間",
-            "value": "90 天"
-          },
-          {
-            "label": "記帳管道",
-            "value": "5"
-          },
-          {
-            "label": "產品網站",
-            "value": "mariiiiiio.github.io/Ratiocinator"
-          }
-        ]
-      },
+      "problem": "Manual expense tracking is tedious, and a ledger alone never tells you how much you can safely spend or when you might run short.",
+      "constraints": "Financial records must stay on the phone: local-first, no third-party server, on-device processing for anything that reads photos.",
+      "decisions": [
+        "Five fast capture channels so logging takes seconds: keypad entry, background Vision OCR of payment screenshots, e-invoice QR scan, Apple Pay Shortcuts automation, and replying to the daily reminder.",
+        "A 90-day cash-flow forecast that finds the first date cash drops below the emergency fund, and grades a planned purchase green / yellow / red.",
+        "GRDB SQLite in an App Group so the widget reads the same database; quote lookups send only the ticker symbol.",
+        "16 vertical feature slices (View + @Observable ViewModel + Service)."
+      ],
+      "evidence": [
+        {
+          "label": "Forecast horizon",
+          "value": "90 days"
+        },
+        {
+          "label": "Capture channels",
+          "value": "5"
+        },
+        {
+          "label": "Product site",
+          "value": "mariiiiiio.github.io/Ratiocinator"
+        }
+      ],
       "missing": [
         "Do you use it daily yourself, and since when? (Repo was created 2026-05-04; that is the only date I have.)"
       ]
@@ -479,51 +309,27 @@
         "APScheduler",
         "Docker"
       ],
+      "title": "Pionex Telegram AI Bot",
+      "tagline": "Manage spot grid trading bots by chatting in Chinese or English.",
       "media": [],
-      "en": {
-        "title": "Pionex Telegram AI Bot",
-        "tagline": "Manage spot grid trading bots by chatting in Chinese or English.",
-        "problem": "Setting up and adjusting grid bots means jumping between price charts, balances and parameter forms.",
-        "constraints": "It touches real money: every write must be confirmed, only allowlisted users may talk to it, and the API key must never have withdraw permission.",
-        "decisions": [
-          "A Claude tool-use loop (max 10 rounds, 11 tools) gathers price, balance and recommended parameters before proposing anything.",
-          "A confirmation gate on every create / cancel / adjust; large orders above a threshold always ask.",
-          "The price-boundary monitor runs on APScheduler and calls Pionex directly, so it costs zero model tokens.",
-          "HMAC-SHA256 request signing and exponential-backoff retries with readable error messages."
-        ],
-        "evidence": [
-          {
-            "label": "Unit tests",
-            "value": "16 passing"
-          },
-          {
-            "label": "Deploy",
-            "value": "Docker Compose"
-          }
-        ]
-      },
-      "zh": {
-        "title": "Pionex Telegram AI Bot",
-        "tagline": "用中文或英文聊天，就能管理現貨網格交易機器人。",
-        "problem": "建立和調整網格機器人要在價格圖、餘額和參數表單之間來回切換。",
-        "constraints": "牽涉真實資金：每個寫入動作都要確認、只有白名單使用者能對話，而且 API 金鑰絕不能有提款權限。",
-        "decisions": [
-          "Claude 工具呼叫迴圈（最多 10 輪、11 個工具）先查價格、餘額與建議參數，再提出方案。",
-          "建立／取消／調整一律經過確認關卡，超過門檻的大額單一定會詢問。",
-          "價格邊界監控跑在 APScheduler 上、直接呼叫 Pionex，不花任何模型 token。",
-          "HMAC-SHA256 請求簽章，並以指數退避重試，錯誤訊息改寫成看得懂的文字。"
-        ],
-        "evidence": [
-          {
-            "label": "單元測試",
-            "value": "16 個通過"
-          },
-          {
-            "label": "部署",
-            "value": "Docker Compose"
-          }
-        ]
-      },
+      "problem": "Setting up and adjusting grid bots means jumping between price charts, balances and parameter forms.",
+      "constraints": "It touches real money: every write must be confirmed, only allowlisted users may talk to it, and the API key must never have withdraw permission.",
+      "decisions": [
+        "A Claude tool-use loop (max 10 rounds, 11 tools) gathers price, balance and recommended parameters before proposing anything.",
+        "A confirmation gate on every create / cancel / adjust; large orders above a threshold always ask.",
+        "The price-boundary monitor runs on APScheduler and calls Pionex directly, so it costs zero model tokens.",
+        "HMAC-SHA256 request signing and exponential-backoff retries with readable error messages."
+      ],
+      "evidence": [
+        {
+          "label": "Unit tests",
+          "value": "16 passing"
+        },
+        {
+          "label": "Deploy",
+          "value": "Docker Compose"
+        }
+      ],
       "missing": [
         "No screenshots or chat recordings in the repo. Can you capture a Telegram conversation (with balances blurred)?",
         "Ora Probata's research later found grid bots earn about 0 after fees (125k simulations). Do you want the portfolio to tell that as one story (built the tool, then tested whether the strategy works), or keep the two separate?"

@@ -123,7 +123,7 @@ Measured: hero ${R.reduced.heroHeight}px against a ${R.reduced.viewport}px viewp
 <img class="shot" src="reduced.png" alt="Reduced-motion static hero">
 
 <h2>axe-core</h2>
-${[['English', R.axe], ['中文', R.axeZh]].map(([n, v]) => `<div class="card" style="margin-bottom:12px"><p class="mono mute">${n} · ${v.length} violation(s)</p>${v.length ? `<table><tbody>${v.map((x) => `<tr><td class="mono ${['critical', 'serious'].includes(x.impact) ? 'fail' : ''}">${esc(x.impact)}</td><td><code>${esc(x.id)}</code></td><td>${esc(x.help)}</td><td>${x.nodes} node(s)</td></tr>`).join('')}</tbody></table>` : '<p class="pass">None.</p>'}</div>`).join('')}
+${[['Home', R.axe]].map(([n, v]) => `<div class="card" style="margin-bottom:12px"><p class="mono mute">${n} · ${v.length} violation(s)</p>${v.length ? `<table><tbody>${v.map((x) => `<tr><td class="mono ${['critical', 'serious'].includes(x.impact) ? 'fail' : ''}">${esc(x.impact)}</td><td><code>${esc(x.id)}</code></td><td>${esc(x.help)}</td><td>${x.nodes} node(s)</td></tr>`).join('')}</tbody></table>` : '<p class="pass">None.</p>'}</div>`).join('')}
 
 <h2>5-second test · questions for 3–5 people</h2>
 <div class="card"><p class="mute">Show the homepage for 5 seconds without scrolling, hide it, then ask. Next, let them scroll freely for 60 seconds and ask again. Write their answers down word for word, and don't explain anything in between.</p>
