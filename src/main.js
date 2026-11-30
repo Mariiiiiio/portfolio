@@ -29,7 +29,7 @@ You:  "Confirm"
 Bot:  ✅ Grid bot created — ID: bu_xxxxxxxx`;
 
 function media(x) {
-  if (!x.media.length) return `<figure data-clip class="overflow-hidden rounded-[14px] border border-line bg-panel p-6 md:p-10"><pre class="overflow-x-auto font-mono text-[13px] leading-relaxed text-ink/90"><code>${esc(TG)}</code></pre><figcaption class="stamp mt-6 text-mute">${L.example}</figcaption></figure>`;
+  if (!x.media.length) return `<figure data-clip class="overflow-hidden rounded-[14px] border border-line bg-panel p-6 md:p-10"><pre class="whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-ink/90"><code>${esc(TG)}</code></pre><figcaption class="stamp mt-6 text-mute">${L.example}</figcaption></figure>`;
   const img = (m, cls) => `<img src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}" loading="lazy" decoding="async" class="${cls}">`;
   if (x.media[0].kind === 'phone') return `<div class="grid grid-cols-3 gap-3 md:gap-5">${x.media.map((m, i) => `<figure data-clip class="overflow-hidden rounded-[14px] border border-line bg-panel" style="transition-delay:${i * 90}ms">${img(m, 'w-full h-auto')}</figure>`).join('')}</div>`;
   const [first, ...rest] = x.media;
@@ -51,7 +51,7 @@ function renderCases() {
   $('#cases').innerHTML = data.projects.map((x, i) => {
     const t = x;
     const linkLabel = x.slug === 'fusionpalmid' ? L.paper : L.site;
-    return `<article class="grid gap-10 md:grid-cols-12 md:gap-10" aria-labelledby="t-${x.slug}">
+    return `<article class="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-10" aria-labelledby="t-${x.slug}">
       <header class="md:col-span-4">
         <div class="md:sticky md:top-28">
           <p class="stamp text-signal" data-reveal>${String(i + 1).padStart(2, '0')} / ${String(data.projects.length).padStart(2, '0')}</p>

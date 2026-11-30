@@ -120,6 +120,20 @@ log('reduced + axe');
   R.axe = ax.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length }));
   await ctx.close();
 }
+/* 4b · phone width: nothing in the page may be wider than a 390px screen (content-visibility: render every case first) */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  R.phone = {};
+  for (const [name, url] of [['home', BASE], ['resume', BASE + 'resume/']]) {
+    await page.goto(url, { waitUntil: 'networkidle' });
+    for (const art of await page.locator('#cases > article').all()) { await art.scrollIntoViewIfNeeded(); await page.waitForTimeout(120); }
+    R.phone[name] = await page.evaluate(() => [...document.querySelectorAll('main *')]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; })
+      .map((el) => `${el.tagName.toLowerCase()} in ${el.closest('article')?.querySelector('h3')?.textContent ?? el.closest('section')?.id ?? 'main'}`).slice(0, 10));
+  }
+  await ctx.close();
+}
 await browser.close();
 
 log('lighthouse');
@@ -148,6 +162,7 @@ const gates = [
   ['LCP < 2.5 s (mobile, median of 3)', R.lighthouse.lcp < 2500],
   ['CLS < 0.1', R.lighthouse.cls < 0.1],
   ['Reduced motion: hero is one screen, no smooth scroll, all content visible', R.reduced.heroHeight <= R.reduced.viewport && !R.reduced.lenis && R.reduced.hiddenReveals === 0],
+  ['Phone (390px): nothing wider than the screen, home and résumé', !R.phone.home.length && !R.phone.resume.length],
   ['axe: no critical or serious violations', !R.axe.some((v) => ['critical', 'serious'].includes(v.impact))],
   ['Foot lock: planted foot drifts < 1 px on the rolling Earth in every frame', R.walk.frames.every((f) => f.slipPx < 1)],
   ['Storyboard: character, Earth and name within ±15% of target in every frame', R.frames.every((f) => [['ch', f.ch], ['ed', f.ed], ['ns', f.ns]].every(([k, t]) => t === 0 || Math.abs(f.got[k] - t) / t <= 0.15))],
