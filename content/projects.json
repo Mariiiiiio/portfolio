@@ -137,7 +137,7 @@
         "Keychain"
       ],
       "title": "LectFolio",
-      "tagline": "Follow an English lecture live. Leave with notes in Traditional Chinese.",
+      "tagline": "Helps international students follow English lectures and meetings live, then organises the key points into notes.",
       "media": [
         {
           "src": "/projects/lectfolio-1.webp",
@@ -147,7 +147,7 @@
           "h": 1025
         }
       ],
-      "problem": "Traditional Chinese speaking students in English-taught classes fall behind while the lecture is happening, and their notes lose track of where each idea came from.",
+      "problem": "International students in English-taught classes are still adapting to the language, so they fall behind while a lecture or meeting is happening, and the key points get lost along the way.",
       "constraints": "Classes are private: no recordings, no developer server, App Store sandbox, and each user brings their own AI key.",
       "decisions": [
         "Speech recognition and translation run on-device; audio is never saved. Only text goes to the AI provider the user picked.",
@@ -288,13 +288,15 @@
           "value": "5"
         },
         {
+          "label": "In my own daily use while building it (as of Nov 2026)",
+          "value": "~4 months"
+        },
+        {
           "label": "Product site",
           "value": "mariiiiiio.github.io/Ratiocinator"
         }
       ],
-      "missing": [
-        "Do you use it daily yourself, and since when? (Repo was created 2026-05-04; that is the only date I have.)"
-      ]
+      "missing": []
     },
     {
       "slug": "pionex-tg-bot",
