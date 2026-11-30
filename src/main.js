@@ -13,7 +13,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------------- labels (English only) ---------------- */
 const L = {
-  problem: 'Problem', constraints: 'Constraints', decisions: 'Key decisions', evidence: 'Evidence',
+  role: 'My role', problem: 'Problem', constraints: 'Constraints', decisions: 'Key decisions', evidence: 'Evidence',
   repo: 'Source', site: 'Website', paper: 'Paper', example: 'Example conversation from the README (translated)',
 };
 
@@ -67,7 +67,7 @@ function renderCases() {
       <div class="md:col-span-8">
         ${media(x)}
         <dl class="mt-12 border-t border-line">
-          ${[['problem', esc(t.problem)], ['constraints', esc(t.constraints)], ['decisions', `<ul class="space-y-3">${t.decisions.map((d) => `<li class="relative pl-5 before:absolute before:left-0 before:top-[.7em] before:size-1.5 before:rounded-full before:bg-signal">${esc(d)}</li>`).join('')}</ul>`]]
+          ${[...(t.role ? [['role', esc(t.role)]] : []), ['problem', esc(t.problem)], ['constraints', esc(t.constraints)], ['decisions', `<ul class="space-y-3">${t.decisions.map((d) => `<li class="relative pl-5 before:absolute before:left-0 before:top-[.7em] before:size-1.5 before:rounded-full before:bg-signal">${esc(d)}</li>`).join('')}</ul>`]]
             .map(([k, v]) => `<div class="grid gap-3 border-b border-line py-7 md:grid-cols-[160px_1fr] md:gap-8" data-reveal><dt class="stamp pt-1 text-mute">${L[k]}</dt><dd class="text-[16px] leading-relaxed text-ink/85">${v}</dd></div>`).join('')}
         </dl>
         <div class="mt-10" data-reveal>

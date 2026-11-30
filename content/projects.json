@@ -30,6 +30,7 @@
           "h": 1024
         }
       ],
+      "role": "Second of five authors. I designed the experiments and built the system.",
       "problem": "Post-pandemic authentication needs to be contactless, and a palm print on its own can be imitated.",
       "constraints": "Two sensors with very different images: an RGB lens for the palm print and a near-infrared (NIR) lens for the veins underneath the skin, which are hard to forge.",
       "decisions": [
@@ -39,7 +40,7 @@
       ],
       "evidence": [
         {
-          "label": "Peer-reviewed article in The Visual Computer (Springer)",
+          "label": "The Visual Computer (Springer), vol. 42, published online 5 Dec 2025",
           "value": "s00371-025-04275-z"
         },
         {
@@ -56,10 +57,8 @@
         }
       ],
       "missing": [
-        "Your role on the paper (the README lists 5 authors; which one are you and what did you own?)",
         "What the README table column 'Speed(s) RTX4070Ti' (2303 / 1258 / 1620) measures: training time or something else",
-        "Dataset size (number of subjects / images)",
-        "Publication date of The Visual Computer article"
+        "Dataset size (number of subjects / images)"
       ]
     },
     {
