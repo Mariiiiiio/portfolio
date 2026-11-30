@@ -26,13 +26,14 @@
   <!-- Nav: transparent over space, Mercury-style blur once the hero is left behind -->
   <header id="nav" class="fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-500 ease-[var(--ease-signal)] border-b border-transparent">
     <nav class="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:px-10" aria-label="Primary">
-      <a href="#top" id="brand" class="flex items-baseline gap-3 opacity-0 transition-opacity duration-500" aria-label="Wallace Chen, back to top">
-        <span class="whitespace-nowrap text-[15px] font-medium tracking-tight">Wallace Chen</span><span class="hidden font-mono text-[12px] text-mute md:inline">Mariiiiiio</span>
+      <a href="#top" id="brand" class="flex items-baseline gap-3 opacity-0 transition-opacity duration-500">
+        <span class="whitespace-nowrap text-[15px] font-medium tracking-tight">Wallace Chen</span><span class="hidden font-mono text-[12px] text-mute md:inline">Mariiiiiio</span><span class="sr-only">, back to top</span>
       </a>
       <div class="flex items-center gap-1 whitespace-nowrap md:gap-6">
-        <a class="stamp text-mute hover:text-ink transition-colors px-2 py-3" href="#work" data-i18n="nav.work">Work</a>
-        <a class="stamp text-mute hover:text-ink transition-colors px-2 py-3" href="#contact" data-i18n="nav.contact">Contact</a>
-        <div class="ml-2 flex rounded-full border border-line p-0.5 bg-space/60" role="group" aria-label="Language">
+        <a class="stamp hidden text-mute hover:text-ink transition-colors px-2 py-3 sm:block" href="#work" data-i18n="nav.work">Work</a><!-- phones: the work section is the next thing down; room for Résumé -->
+        <a class="stamp text-mute hover:text-ink transition-colors px-1.5 py-3 md:px-2" href="#contact" data-i18n="nav.contact">Contact</a>
+        <a class="stamp text-mute hover:text-ink transition-colors px-1.5 py-3 md:px-2" href="/resume/" data-i18n="nav.resume">Résumé</a>
+        <div class="ml-1 flex rounded-full border border-line p-0.5 bg-space/60 md:ml-2" role="group" aria-label="Language">
           <button type="button" data-lang="en" class="stamp rounded-full px-3 py-2 aria-pressed:bg-ink aria-pressed:text-space transition-colors">EN</button>
           <button type="button" data-lang="zh" class="rounded-full px-3 py-1.5 text-[12px] aria-pressed:bg-ink aria-pressed:text-space transition-colors">中文</button>
         </div>

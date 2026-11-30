@@ -14,7 +14,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------------- i18n ---------------- */
 const UI = {
   en: {
-    skip: 'Skip to work', 'nav.work': 'Work', 'nav.contact': 'Contact',
+    skip: 'Skip to work', 'nav.work': 'Work', 'nav.contact': 'Contact', 'nav.resume': 'Résumé',
     'hud.orbit': 'Low Earth orbit', 'hud.signal': 'Signal acquired', 'hud.scroll': 'Scroll to leave orbit ↓',
     'hero.sub': 'I build AI tools, Apple-platform apps and research systems that have to prove they work.',
     'work.stamp': 'Mission log · 6 projects', 'work.title1': 'Selected', 'work.title2': ' work', // the space lives in the EN string: Chinese headings have none
@@ -24,7 +24,7 @@ const UI = {
     repo: 'Source', site: 'Website', paper: 'Paper', example: 'Example conversation from the README',
   },
   zh: {
-    skip: '跳到作品', 'nav.work': '作品', 'nav.contact': '聯絡',
+    skip: '跳到作品', 'nav.work': '作品', 'nav.contact': '聯絡', 'nav.resume': '履歷',
     'hud.orbit': '近地軌道', 'hud.signal': '訊號已連線', 'hud.scroll': '往下捲動，離開軌道 ↓',
     'hero.sub': '打造 AI 工具、Apple App，以及經得起驗證的研究系統。',
     'work.stamp': '任務日誌 · 6 個專案', 'work.title1': '精選', 'work.title2': '作品',
@@ -143,7 +143,7 @@ function heroFrame(p, hero) {
   $('#sub').style.opacity = String(Math.max(0, Math.min(1, (p - 0.24) / 0.08, (0.72 - p) / 0.1)));
   const cue = $('#cue'); if (cue) cue.style.opacity = String(Math.max(0, 1 - p / 0.06));
   $('#pct').textContent = String(Math.round(p * 100)).padStart(2, '0');
-  $('#brand').style.opacity = String(Math.max(0, Math.min(1, (p - 0.72) / 0.1)));
+  $('#brand').style.opacity = reduced ? '1' : String(Math.max(0, Math.min(1, (p - 0.72) / 0.1))); // reduced: one static frame, brand always on
   if (hero) {
     hero.setProgress(p);
     const L = hero.cameraDistance(); $('#alt').textContent = Math.round((L - 1) * 6371).toLocaleString('en');

@@ -55,3 +55,14 @@
   #hero { height: 100svh !important; }
   #stage { position: absolute !important; height: 100svh; }
 }
+
+/* Résumé page prints as a plain black-on-white A4 document. */
+@media print {
+  @page { size: A4; margin: 14mm 16mm; }
+  html:has(.resume) { background: #fff; color: #111; color-scheme: light; }
+  .resume .text-mute, .resume .marker\:text-mute ::marker { color: #555 !important; }
+  .resume .text-ink\/85, .resume .text-ink\/90 { color: #222 !important; }
+  .resume .border-line { border-color: #ddd !important; }
+  .resume a { color: inherit; text-decoration: none; }
+  .resume main { zoom: .76; } /* the screen layout, denser: two A4 pages */
+}

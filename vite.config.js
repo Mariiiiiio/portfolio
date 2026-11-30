@@ -6,4 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 const site = (process.env.SITE_URL || '').replace(/\/$/, '');
 const siteUrl = { name: 'site-url', transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', site) };
 
-export default defineConfig({ plugins: [tailwindcss(), siteUrl] });
+export default defineConfig({
+  plugins: [tailwindcss(), siteUrl],
+  build: { rollupOptions: { input: { main: 'index.html', resume: 'resume/index.html' } } }, // two pages: / and /resume/
+});

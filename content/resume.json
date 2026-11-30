@@ -1,0 +1,216 @@
+{
+  "source": "LinkedIn profile export (Profile.pdf), 2026-11-30. Email is the site's contact address, not the LinkedIn one. Award, certificate and organisation names stay in their original English in both languages.",
+  "en": {
+    "headline": "MSc AI Applications and Innovation, Imperial College London",
+    "location": "London, United Kingdom",
+    "summary": "AI graduate from Feng Chia University, now on the MSc in Artificial Intelligence Applications and Innovation at Imperial College London. I build AI tools and internal platforms, most recently at Micron, and I have taught programming and AI as a teaching assistant.",
+    "labels": {
+      "experience": "Experience",
+      "education": "Education",
+      "awards": "Honours & awards",
+      "certs": "Certifications",
+      "skills": "Top skills",
+      "languages": "Languages",
+      "print": "Download PDF",
+      "back": "Back to portfolio",
+      "work": "See the projects"
+    },
+    "experience": [
+      {
+        "org": "Micron Technology",
+        "role": "Facility Engineer Intern",
+        "dates": "Jul 2026 – Aug 2026",
+        "place": "Taichung, Taiwan",
+        "points": [
+          "Built a web-based power genealogy platform covering 102,757 equipment nodes and 51,092 power paths, cutting a single power-source lookup from 5 minutes to 15 seconds (~95%).",
+          "Turned manual tracing workflows into a central internal tool, reducing human error in facility outage investigations and maintenance."
+        ]
+      },
+      {
+        "org": "National Science and Technology Council, Taiwan",
+        "role": "Researcher",
+        "dates": "May 2024 – May 2025",
+        "place": "Taichung, Taiwan",
+        "points": [
+          "Developed dual-biometric methods and tested score- and feature-level fusion for identity authentication.",
+          "Ran accuracy and robustness experiments; maintained the codebase and experiment logs.",
+          "Published at two IEEE conferences and in two journals (The Visual Computer; Journal of Information and Communication Engineering)."
+        ]
+      },
+      {
+        "org": "Echover AI",
+        "role": "Co-Founder & CTO",
+        "dates": "May 2024 – Feb 2025",
+        "place": "Taiwan",
+        "points": [
+          "Selected for Taiwan's U-Start Plan for Innovation and Entrepreneurship, with NTD 350,000 in startup funding for product development and validation.",
+          "Led project management, scheduling and milestones for a multidisciplinary student team.",
+          "Designed and prototyped AI noise-cancelling headphones for high-noise industrial sites."
+        ]
+      },
+      {
+        "org": "Wistron",
+        "role": "Cybersecurity Analyst (industry–academia collaboration)",
+        "dates": "May 2024 – Feb 2025",
+        "place": "Taichung, Taiwan",
+        "points": [
+          "Co-developed the frontend and backend of a central threat-intelligence and security-awareness platform.",
+          "Implemented an incident-correlation and similarity engine so on-call analysts can cross-reference historical alerts in real time.",
+          "Applied data mining and feature scoring to prioritise critical incidents and shorten triage."
+        ]
+      },
+      {
+        "org": "Feng Chia University",
+        "role": "Teaching Assistant",
+        "dates": "Sep 2023 – Jun 2025",
+        "place": "Taichung, Taiwan",
+        "points": [
+          "Taught alongside Introduction to Artificial Intelligence, Programming and AI Basic Mathematics.",
+          "Guided students through practice exercises and supported internship classes."
+        ]
+      },
+      {
+        "org": "Worldwide Health Access",
+        "role": "Team CTO",
+        "dates": "Jul 2024 – Aug 2024",
+        "place": "Porto, Portugal",
+        "points": [
+          "CTO of a cross-cultural startup team formed on site.",
+          "Rapid ideation, prototyping and pitch development on short cycles.",
+          "Presented to mentors, industry experts and venture capital judges, and refined the technical roadmap from their feedback."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "org": "Imperial College London",
+        "degree": "MSc, Artificial Intelligence Applications and Innovation",
+        "dates": "Sep 2026 – 2027"
+      },
+      {
+        "org": "Feng Chia University",
+        "degree": "BSc, Artificial Intelligence Technology and Application",
+        "dates": "Aug 2021 – Jun 2025"
+      }
+    ],
+    "languages": [
+      "English · professional working",
+      "Chinese · native"
+    ]
+  },
+  "zh": {
+    "headline": "倫敦帝國學院 人工智慧應用與創新 碩士生",
+    "location": "英國倫敦",
+    "summary": "逢甲大學人工智慧系畢業，現於倫敦帝國學院攻讀人工智慧應用與創新碩士。專注打造 AI 工具與內部平台，最近一段經歷在美光；也曾擔任程式設計與 AI 課程助教。",
+    "labels": {
+      "experience": "經歷",
+      "education": "學歷",
+      "awards": "獲獎",
+      "certs": "證照",
+      "skills": "專長",
+      "languages": "語言",
+      "print": "下載 PDF",
+      "back": "回到作品集",
+      "work": "看專案作品"
+    },
+    "experience": [
+      {
+        "org": "Micron Technology",
+        "role": "廠務工程實習生",
+        "dates": "2026.07 – 2026.08",
+        "place": "台灣 台中",
+        "points": [
+          "開發網頁版電力族譜平台，涵蓋 102,757 個設備節點與 51,092 條電力路徑，單一電源追溯從 5 分鐘縮短到 15 秒（約 95%）。",
+          "把人工追線流程整合成集中式內部工具，降低廠務停電調查與維護時的人為錯誤。"
+        ]
+      },
+      {
+        "org": "National Science and Technology Council, Taiwan",
+        "role": "研究員",
+        "dates": "2024.05 – 2025.05",
+        "place": "台灣 台中",
+        "points": [
+          "開發雙生物特徵辨識方法，測試分數層級與特徵層級融合用於身分驗證。",
+          "執行準確度與穩健性實驗，維護程式碼與實驗紀錄。",
+          "成果發表於兩場 IEEE 會議與兩份期刊（The Visual Computer；Journal of Information and Communication Engineering）。"
+        ]
+      },
+      {
+        "org": "Echover AI",
+        "role": "共同創辦人暨技術長",
+        "dates": "2024.05 – 2025.02",
+        "place": "台灣",
+        "points": [
+          "入選 U-Start 創新創業計畫，獲新台幣 35 萬元創業補助，用於產品開發與驗證。",
+          "負責跨領域學生團隊的專案管理、排程與里程碑追蹤。",
+          "以 AI 技術設計並打樣適用高噪音工業環境的降噪耳機。"
+        ]
+      },
+      {
+        "org": "Wistron",
+        "role": "資安分析師（產學合作）",
+        "dates": "2024.05 – 2025.02",
+        "place": "台灣 台中",
+        "points": [
+          "共同開發集中式威脅情資與資安意識平台的前後端。",
+          "實作事件關聯與相似度分析引擎，讓值班分析師能即時比對歷史告警。",
+          "以資料探勘與特徵評分排序關鍵事件，縮短分流時間。"
+        ]
+      },
+      {
+        "org": "Feng Chia University",
+        "role": "助教",
+        "dates": "2023.09 – 2025.06",
+        "place": "台灣 台中",
+        "points": [
+          "協助人工智慧概論、程式設計與 AI 基礎數學課程教學。",
+          "帶領學生練習，並支援實習課程。"
+        ]
+      },
+      {
+        "org": "Worldwide Health Access",
+        "role": "團隊技術長",
+        "dates": "2024.07 – 2024.08",
+        "place": "葡萄牙 波多",
+        "points": [
+          "在現場組成的跨文化新創團隊擔任技術長。",
+          "在短週期、高壓的時程下快速發想、打樣與準備提案。",
+          "向導師、業界專家與創投評審簡報，並依回饋調整技術藍圖。"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "org": "Imperial College London",
+        "degree": "碩士，人工智慧應用與創新",
+        "dates": "2026.09 – 2027"
+      },
+      {
+        "org": "Feng Chia University",
+        "degree": "學士，人工智慧技術與應用",
+        "dates": "2021.08 – 2025.06"
+      }
+    ],
+    "languages": [
+      "英文 · 專業工作能力",
+      "中文 · 母語"
+    ]
+  },
+  "awards": [
+    "Winner – 19th National Innovation & Entrepreneurship Competition (Taiwan)",
+    "Honorable Mention – Best AI Awards",
+    "Innovation Application Award – Coding101 Programming Innovation Competition (Taiwan)"
+  ],
+  "certs": [
+    "Claude Academy: Claude Code 101",
+    "AI Application Planner (Machine Learning) – Specialist Level",
+    "AI Fundamentals",
+    "Start Writing Prompts like a Pro",
+    "Project Management Assistant"
+  ],
+  "skills": [
+    "Claude Code",
+    "Model Context Protocol (MCP)",
+    "Error Correcting Codes"
+  ]
+}
