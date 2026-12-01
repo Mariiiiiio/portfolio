@@ -144,6 +144,7 @@ if (reduced) {
   // In the hero one gesture glides between rest points (src/glide.js); elsewhere Lenis scrolls as usual.
   const lenis = new Lenis({ lerp: 0.09, virtualScroll: (d) => glideInput(d) });
   const glideInput = heroGlide(() => lenis);
+  if (new URLSearchParams(location.search).has('debug')) window.__lenis = lenis; // measurement hook (fractional scroll)
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

@@ -15,15 +15,35 @@ export const SB = [
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
+const KEYS = ['ch', 'ns', 'ny', 'ed', 'et', 'br', 'cs'];
+
+// From F2 on (the glide into the work section crosses F3 and F4 at constant scroll speed) the keyframes are joined by
+// a monotone cubic spline (PCHIP): the picture keeps moving through F3 and F4 instead of easing to a halt at each one,
+// which read as stop-go stutter. It still passes exactly through every keyframe and never overshoots one. Slopes are 0
+// at F2 (a rest point) and F5 (the hero's end). F0-F2 keep the per-segment smoothstep.
+const SPLINE_FROM = 2;
+const slopes = Object.fromEntries(KEYS.map((k) => {
+  const m = SB.map(() => 0);
+  for (let i = SPLINE_FROM + 1; i < SB.length - 1; i++) {
+    const h0 = SB[i].p - SB[i - 1].p, h1 = SB[i + 1].p - SB[i].p;
+    const d0 = (SB[i][k] - SB[i - 1][k]) / h0, d1 = (SB[i + 1][k] - SB[i][k]) / h1;
+    m[i] = d0 * d1 <= 0 ? 0 : (3 * (h0 + h1)) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1); // weighted harmonic mean
+  }
+  return [k, m];
+}));
 
 // Interpolated frame at progress p (0..1).
 export function at(p) {
   p = Math.min(1, Math.max(0, p));
   let i = SB.findIndex((k, j) => j < SB.length - 1 && p <= SB[j + 1].p);
   if (i < 0) i = SB.length - 2;
-  const a = SB[i], b = SB[i + 1], t = smooth((p - a.p) / (b.p - a.p));
+  const a = SB[i], b = SB[i + 1], h = b.p - a.p, t = (p - a.p) / h;
   const o = {};
-  for (const k of ['ch', 'ns', 'ny', 'ed', 'et', 'br', 'cs']) o[k] = lerp(a[k], b[k], t);
+  for (const k of KEYS) {
+    if (i < SPLINE_FROM) { o[k] = lerp(a[k], b[k], smooth(t)); continue; }
+    const t2 = t * t, t3 = t2 * t; // cubic Hermite
+    o[k] = (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * h * slopes[k][i] + (-2 * t3 + 3 * t2) * b[k] + (t3 - t2) * h * slopes[k][i + 1];
+  }
   return o;
 }
 
@@ -32,4 +52,6 @@ export function at(p) {
 export const STOPS = [0, 0.35];
 // Glide timing: seconds per screen height travelled, so every glide moves at the same speed (max only guards against
 // absurd lengths); a wheel event after `gap` ms of quiet is a new gesture.
-export const GLIDE = { perScreen: 1.4, min: 0.8, max: 8, gap: 160 };
+export const GLIDE = { perScreen: 1.4, min: 0.8, max: 8, gap: 160,
+  // F2 -> work section: about 5 s, a 0.3 s start, constant speed, then a 0.3 s stop (the owner's choice, 2026-12-01)
+  intoWork: { secs: 5, rampIn: 0.3, rampOut: 0.3 } };

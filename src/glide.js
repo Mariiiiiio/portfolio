@@ -8,9 +8,19 @@ import { STOPS, GLIDE } from './storyboard.js';
 // turns it round, and another deliberate gesture the same way goes one stop further.
 // Returns Lenis's `virtualScroll` hook (Lenis sees every wheel/touch event there first, on non-passive listeners).
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // in-out cubic: soft start, soft landing
-// Into the work section: slow to fast. Speed rises steadily for the first 85% of the time (the Earth receding, the
-// fade into the work section), then a short settle so it doesn't stop dead. Constant acceleration, then braking.
-const A = 0.85, accel = (t) => (t < A ? (t * t) / A : 1 - (1 - t) ** 2 / (1 - A));
+// Into the work section: start, cruise at constant speed, stop. r and d are the start and stop shares of the time.
+// The start and stop are cosine S-curves, so speed and acceleration are both continuous at every joint (no jolt).
+const cruise = (r, d) => {
+  const v = 1 / (1 - r / 2 - d / 2), PI = Math.PI;
+  return (t) => {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    if (t < r) return v * (t / 2 - (r / (2 * PI)) * Math.sin((PI * t) / r));
+    if (t <= 1 - d) return v * (r / 2 + (t - r));
+    const u = t - (1 - d);
+    return v * (r / 2 + (1 - d - r) + u / 2 + (d / (2 * PI)) * Math.sin((PI * u) / d));
+  };
+};
 
 export function heroGlide(getLenis) {
   const hero = document.querySelector('#hero'), work = document.querySelector('#work'), EPS = 4;
@@ -23,9 +33,15 @@ export function heroGlide(getLenis) {
     const lenis = getLenis(), target = next(dir, from);
     if (target === undefined) return;
     gliding = { dir, target };
-    const secs = Math.min(GLIDE.max, Math.max(GLIDE.min, (Math.abs(target - lenis.scroll) / innerHeight) * GLIDE.perScreen));
-    const intoWork = dir > 0 && target >= work.offsetTop - EPS;
-    lenis.scrollTo(target, { duration: secs, easing: intoWork ? accel : ease, lock: true, force: true, onComplete: () => (gliding = null) });
+    const dist = Math.abs(target - lenis.scroll), intoWork = dir > 0 && target >= work.offsetTop - EPS;
+    let secs = Math.min(GLIDE.max, Math.max(GLIDE.min, (dist / innerHeight) * GLIDE.perScreen)), easing = ease;
+    if (intoWork) { // same cruise speed from any starting point: time scales with the distance left
+      const s = stops(), w = GLIDE.intoWork, full = s.at(-1) - s.at(-2);
+      secs = Math.max(GLIDE.min, w.secs * Math.min(1, dist / full));
+      const k = Math.min(1, (secs * 0.9) / (w.rampIn + w.rampOut)); // very short glides: shrink the ramps to fit
+      easing = cruise((w.rampIn * k) / secs, (w.rampOut * k) / secs);
+    }
+    lenis.scrollTo(target, { duration: secs, easing, lock: true, force: true, onComplete: () => (gliding = null) });
   }
   function halt() {
     if (!gliding) return;

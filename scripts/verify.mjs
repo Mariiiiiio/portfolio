@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { SB, STOPS } from '../src/storyboard.js';
+import { glideProfile } from './glide-profile.mjs';
 import * as THREE from 'three';
 import { loadAvatar, posedBox, stepAvatar, AVATAR, LOOK } from '../src/avatar.js';
 import { CHAR_H } from '../src/scene.js';
@@ -159,6 +160,12 @@ log('reduced + axe');
   await pg.mouse.wheel(0, -100); G.backUp = near((await settle(pg)).y, S[1]);
   await pg.keyboard.press('PageDown'); G.pageDown = near((await settle(pg)).y, S[2]);
   await pg.context().close();
+  // motion quality of the glide into the work section (constant cruise, soft start and stop, no dropped frames)
+  for (const [key, opts] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]]) {
+    const c = await browser.newContext(opts), q = await c.newPage();
+    await q.goto(BASE + '?debug', { waitUntil: 'networkidle' }); await q.waitForTimeout(3000);
+    (G.motion ??= {})[key] = await glideProfile(q); await c.close();
+  }
   pg = await fresh({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const cdp = await pg.context().newCDPSession(pg), PS = await stopsIn(pg);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 640 }] });
@@ -197,6 +204,7 @@ const gates = [
   ['Reduced motion: hero is one screen, no smooth scroll, all content visible', R.reduced.heroHeight <= R.reduced.viewport && !R.reduced.lenis && R.reduced.hiddenReveals === 0],
   ['Phone (390px): nothing wider than the screen, home and résumé', !R.phone.home.length && !R.phone.resume.length],
   [`Hero glide: ${R.glide.notches.length} gestures reach the work section (${R.glide.notches.map((n) => n.s + ' s').join(' / ')}), then normal scroll; trackpad burst = one stop; click stops it; up, PageDown and a phone swipe work`, R.glide.notches.every((n) => n.ok && n.s >= 1 && n.s <= 7.5) && R.glide.pastWork && R.glide.burst && R.glide.clickStops && R.glide.backUp && R.glide.pageDown && R.glide.swipe],
+  [`Glide into the work section is smooth (desktop + phone): ${R.glide.motion.desktop.seconds} s, cruise within ${R.glide.motion.desktop.cruiseTenthsDevPct}%, soft start (${R.glide.motion.desktop.firstStepPx}px first frame), smooth stop, ${R.glide.motion.desktop.longFrames + R.glide.motion.phone.longFrames} frames over 25 ms`, R.glide.motion.desktop.ok && R.glide.motion.phone.ok],
   ['axe: no critical or serious violations', !R.axe.some((v) => ['critical', 'serious'].includes(v.impact))],
   ['Foot lock: planted foot drifts < 1 px on the rolling Earth in every frame', R.walk.frames.every((f) => f.slipPx < 1)],
   ['Storyboard: character, Earth and name within ±15% of target in every frame', R.frames.every((f) => [['ch', f.ch], ['ed', f.ed], ['ns', f.ns]].every(([k, t]) => t === 0 || Math.abs(f.got[k] - t) / t <= 0.15))],

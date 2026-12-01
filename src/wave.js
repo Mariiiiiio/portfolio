@@ -27,8 +27,11 @@ export async function createWaver(canvas, { reduced, trigger }) {
   };
   const av = await loadAvatar({ load: tex });
   scene.add(av.root);
+  if (new URLSearchParams(location.search).has('debug')) window.__waver = av; // measurement hook
   const wave = av.wave;
-  wave.setLoop(THREE.LoopRepeat, WAVES); wave.clampWhenFinished = false;
+  // Loop for good and let the weight fade end the wave. A finite loop count made three.js disable the action the moment
+  // the last wave finished, while the fade-out still had it at ~25%: the arm snapped down in one frame.
+  wave.setLoop(THREE.LoopRepeat, Infinity);
 
   // frame the whole figure, waving hand included
   av.mixer.update(0);
