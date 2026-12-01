@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import data from '../content/projects.json';
 import { at } from './storyboard.js';
+import { heroGlide } from './glide.js';
 
 gsap.registerPlugin(ScrollTrigger);
 // No refresh on window load: trigger positions come from CSS heights (svh), and that refresh was a 100ms+ forced layout.
@@ -140,7 +141,9 @@ if (reduced) {
   $('#sub').style.opacity = '1';
   $('#cue').remove();
 } else {
-  const lenis = new Lenis({ lerp: 0.09 });
+  // In the hero one gesture glides between rest points (src/glide.js); elsewhere Lenis scrolls as usual.
+  const lenis = new Lenis({ lerp: 0.09, virtualScroll: (d) => glideInput(d) });
+  const glideInput = heroGlide(() => lenis);
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

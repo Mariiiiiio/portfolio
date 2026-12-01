@@ -26,3 +26,10 @@ export function at(p) {
   for (const k of ['ch', 'ns', 'ny', 'ed', 'et', 'br', 'cs']) o[k] = lerp(a[k], b[k], t);
   return o;
 }
+
+// Hero scroll assist (src/glide.js): rest points as scroll progress — the top and F2 (whole Earth, the name has become
+// Mariiiiiio, the subtitle is up) — then the top of the work section. One gesture per step: two to leave the hero.
+export const STOPS = [0, 0.35];
+// Glide timing: seconds per screen height travelled, so every glide moves at the same speed (max only guards against
+// absurd lengths); a wheel event after `gap` ms of quiet is a new gesture.
+export const GLIDE = { perScreen: 1.4, min: 0.8, max: 8, gap: 160 };

@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { SB } from '../src/storyboard.js';
+import { SB, STOPS } from '../src/storyboard.js';
 import * as THREE from 'three';
 import { loadAvatar, posedBox, stepAvatar, AVATAR, LOOK } from '../src/avatar.js';
 import { CHAR_H } from '../src/scene.js';
@@ -134,6 +134,39 @@ log('reduced + axe');
   }
   await ctx.close();
 }
+/* 4c · hero glide (src/glide.js): one gesture per rest point; a trackpad burst is one gesture; a click stops it */
+{
+  const stopsIn = (pg) => pg.evaluate((st) => { const span = document.querySelector('#hero').offsetHeight - innerHeight; return [...st.map((v) => v * span), document.querySelector('#work').offsetTop].map(Math.round); }, STOPS);
+  const settle = (pg) => pg.evaluate(async () => { // until scrollY has been still for 500ms; returns y and travel time
+    const t0 = performance.now(); let last = scrollY, lastT = t0;
+    while (performance.now() - lastT < 500) { await new Promise(requestAnimationFrame); if (Math.abs(scrollY - last) > 0.5) { last = scrollY; lastT = performance.now(); } }
+    return { y: Math.round(scrollY), s: +((lastT - t0) / 1000).toFixed(2) };
+  });
+  const near = (a, b) => Math.abs(a - b) <= 3;
+  const fresh = async (opts) => { const c = await browser.newContext(opts); const pg = await c.newPage(); await pg.goto(BASE, { waitUntil: 'networkidle' }); await pg.waitForTimeout(1200); return pg; };
+  const G = (R.glide = {});
+  let pg = await fresh({ viewport: { width: 1440, height: 900 } }); await pg.mouse.move(720, 450);
+  const S = await stopsIn(pg);
+  G.notches = [];
+  for (let i = 1; i < S.length; i++) { await pg.mouse.wheel(0, 100); const r = await settle(pg); G.notches.push({ ...r, ok: near(r.y, S[i]) }); }
+  { await pg.mouse.wheel(0, 100); const r = await settle(pg); G.pastWork = r.y > S.at(-1) + 20; }
+  await pg.context().close();
+  pg = await fresh({ viewport: { width: 1440, height: 900 } }); await pg.mouse.move(720, 450);
+  for (let i = 0; i < 50; i++) { await pg.mouse.wheel(0, Math.max(2, 60 * 0.93 ** i)); await pg.waitForTimeout(16); } // trackpad-like burst
+  G.burst = near((await settle(pg)).y, S[1]);
+  await pg.mouse.wheel(0, 100); await pg.waitForTimeout(900); await pg.mouse.down(); await pg.mouse.up();
+  { const y1 = await pg.evaluate(() => scrollY); await pg.waitForTimeout(600); const y2 = await pg.evaluate(() => scrollY); G.clickStops = Math.abs(y2 - y1) < 3 && y1 > S[1] + 20; }
+  await pg.mouse.wheel(0, -100); G.backUp = near((await settle(pg)).y, S[1]);
+  await pg.keyboard.press('PageDown'); G.pageDown = near((await settle(pg)).y, S[2]);
+  await pg.context().close();
+  pg = await fresh({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const cdp = await pg.context().newCDPSession(pg), PS = await stopsIn(pg);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 640 }] });
+  for (let y = 620; y >= 340; y -= 20) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y }] }); await pg.waitForTimeout(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  G.swipe = near((await settle(pg)).y, PS[1]);
+  await pg.context().close();
+}
 await browser.close();
 
 log('lighthouse');
@@ -163,6 +196,7 @@ const gates = [
   ['CLS < 0.1', R.lighthouse.cls < 0.1],
   ['Reduced motion: hero is one screen, no smooth scroll, all content visible', R.reduced.heroHeight <= R.reduced.viewport && !R.reduced.lenis && R.reduced.hiddenReveals === 0],
   ['Phone (390px): nothing wider than the screen, home and résumé', !R.phone.home.length && !R.phone.resume.length],
+  [`Hero glide: ${R.glide.notches.length} gestures reach the work section (${R.glide.notches.map((n) => n.s + ' s').join(' / ')}), then normal scroll; trackpad burst = one stop; click stops it; up, PageDown and a phone swipe work`, R.glide.notches.every((n) => n.ok && n.s >= 1 && n.s <= 7.5) && R.glide.pastWork && R.glide.burst && R.glide.clickStops && R.glide.backUp && R.glide.pageDown && R.glide.swipe],
   ['axe: no critical or serious violations', !R.axe.some((v) => ['critical', 'serious'].includes(v.impact))],
   ['Foot lock: planted foot drifts < 1 px on the rolling Earth in every frame', R.walk.frames.every((f) => f.slipPx < 1)],
   ['Storyboard: character, Earth and name within ±15% of target in every frame', R.frames.every((f) => [['ch', f.ch], ['ed', f.ed], ['ns', f.ns]].every(([k, t]) => t === 0 || Math.abs(f.got[k] - t) / t <= 0.15))],
