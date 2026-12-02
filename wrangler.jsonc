@@ -1,7 +1,7 @@
 // Cloudflare Workers deploy: the Vite build in dist/ is served as static assets; requests that match no file
 // (only /api/*) run worker/index.js, which keeps the attention stats in a SQLite-backed Durable Object.
 // Workers Builds runs `npm run build`, then `npx wrangler deploy`. The name must match the Worker in the dashboard.
-// Secret STATS_KEY (dashboard: Worker > Settings > Variables and Secrets) unlocks /stats/. Locally: .dev.vars.
+// Secret STATS_KEY (dashboard: Worker > Settings > Variables and Secrets) unlocks /stats/. Locally: .env (gitignored).
 {
   "name": "wallace-portfolio",
   "compatibility_date": "2026-11-01",

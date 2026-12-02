@@ -11,3 +11,4 @@ plan.txt
 # Cloudflare local dev (secrets, local Durable Object data)
 .dev.vars
 .wrangler
+.env
