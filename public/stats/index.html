@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Attention · mariiiiiio.cloud</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<!-- Private results page for src/attention.js. The page itself holds no data: it asks /api/stats with the STATS_KEY
+     secret, kept in this browser's localStorage. Opening it also stops this browser from being counted (noTrack). -->
+<style>
+  :root { color-scheme: dark; --space: #090909; --panel: #111114; --line: #232328; --ink: #f7f9fa; --mute: #8b8c90; --signal: #6fe2ff; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  body { margin: 0; background: var(--space); color: var(--ink); font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: clamp(32px, 6vw, 56px); font-weight: 400; letter-spacing: -.04em; margin: 0; line-height: 1; }
+  h2 { font: 12px/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--signal); margin: 48px 0 6px; }
+  .note { color: var(--mute); font-size: 13px; margin: 0 0 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 4px; }
+  select, input, button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font: inherit; }
+  button { cursor: pointer; } button:hover { border-color: var(--signal); }
+  .kpis { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; min-width: 150px; }
+  .kpi b { display: block; font-size: 28px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kpi span { color: var(--mute); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font: 11px/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .1em; color: var(--mute); font-weight: 400; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td.num { text-align: right; white-space: nowrap; width: 1%; }
+  .bar { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+  .bar i { display: block; height: 8px; border-radius: 4px; background: var(--signal); min-width: 2px; }
+  .bar i.dim { background: #3a6f7d; }
+  .bar small { color: var(--mute); white-space: nowrap; }
+  .empty { color: var(--mute); padding: 18px 8px; }
+  #login { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
+  #login input { min-width: 280px; }
+  .err { color: #ff8a8a; }
+  a { color: var(--signal); }
+</style>
+</head>
+<body>
+<main>
+  <p class="note"><a href="/">mariiiiiio.cloud</a> · private</p>
+  <h1>Where visitors spend their attention</h1>
+  <p class="note" style="margin-top:14px">Time goes to whichever section covers most of the screen, counted only while the tab is open and someone has moved in the last 2 minutes. Sections seen for less than a second do not count. This browser is excluded from the counts.</p>
+
+  <form id="login" hidden>
+    <input id="key" type="password" autocomplete="current-password" placeholder="STATS_KEY" aria-label="Stats key">
+    <button>Open</button>
+    <span id="msg" class="note"></span>
+  </form>
+
+  <div id="out" hidden>
+    <div class="controls">
+      <select id="days" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option></select>
+      <select id="src" aria-label="Source"></select>
+      <select id="device" aria-label="Device"><option value="">All devices</option><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select>
+      <button id="logout" type="button">Forget key</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <h2>Home</h2><p class="note">Reached: share of visits that looked at the section for at least a second. Avg time: per visit that reached it.</p><div id="home"></div>
+    <h2>Résumé</h2><p class="note">Same measures for /resume/.</p><div id="resume"></div>
+    <h2>Sources</h2><p class="note">Where visits came from. "direct" also covers apps that hide the link they came from (LinkedIn, LINE, Messenger on phones). "internal" is a move between the home page and the résumé.</p><div id="sources"></div>
+  </div>
+</main>
+<script>
+localStorage.setItem('noTrack', '1');
+const NAMES = { intro: 'Intro (Earth and name)', contact: 'Contact', fusionpalmid: 'FusionPalmID', 'ora-probata': 'Ora Probata', lectfolio: 'LectFolio', gradatim: 'Gradatim', ratiocinator: 'Ratiocinator', 'pionex-tg-bot': 'Pionex Telegram AI Bot',
+  summary: 'Name and summary', experience: 'Experience', education: 'Education', awards: 'Honours & awards', certs: 'Certifications', skills: 'Top skills', languages: 'Languages' };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const secs = (ms) => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} m ${String(s % 60).padStart(2, '0')} s`; };
+const bar = (f, label, dim) => `<div class="bar"><i class="${dim ? 'dim' : ''}" style="width:${Math.max(0, Math.min(1, f)) * 120}px"></i><small>${label}</small></div>`;
+let data = null;
+
+async function load() {
+  const key = localStorage.getItem('statsKey');
+  if (!key) { $('#login').hidden = false; $('#out').hidden = true; return; }
+  const r = await fetch(`/api/stats?days=${$('#days').value}`, { headers: { authorization: `Bearer ${key}` } });
+  if (r.status === 401) { localStorage.removeItem('statsKey'); $('#msg').textContent = 'Wrong key.'; $('#msg').className = 'note err'; $('#login').hidden = false; $('#out').hidden = true; return; }
+  if (!r.ok) { $('#msg').textContent = `Could not load (${r.status}).`; $('#login').hidden = false; return; }
+  data = await r.json(); $('#login').hidden = true; $('#out').hidden = false;
+  const keep = $('#src').value, srcs = {};
+  for (const v of data.visits) srcs[v.src] = (srcs[v.src] || 0) + v.n;
+  $('#src').innerHTML = '<option value="">All sources</option>' + Object.entries(srcs).sort((a, b) => b[1] - a[1]).map(([s]) => `<option ${s === keep ? 'selected' : ''}>${esc(s)}</option>`).join('');
+  render();
+}
+
+function render() {
+  const src = $('#src').value, dev = $('#device').value, ok = (x) => (!src || x.src === src) && (!dev || x.device === dev);
+  const V = data.visits.filter(ok), D = data.dwell.filter(ok), visits = (p) => V.filter((v) => v.page === p).reduce((a, v) => a + v.n, 0);
+  const vh = visits('/'), vr = visits('/resume/'), all = D.reduce((a, d) => a + d.ms, 0);
+  $('#kpis').innerHTML = [[vh, 'home page visits'], [vr, 'résumé visits'], [secs(vh + vr ? all / (vh + vr) : 0), 'avg attention per visit']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  for (const [page, el, n] of [['/', '#home', vh], ['/resume/', '#resume', vr]]) {
+    const rows = {};
+    for (const d of D.filter((d) => d.page === page)) { const r = (rows[d.section] ||= { ord: d.ord, seen: 0, ms: 0 }); r.seen += d.seen; r.ms += d.ms; r.ord = Math.min(r.ord, d.ord); }
+    const list = Object.entries(rows).sort((a, b) => a[1].ord - b[1].ord), total = list.reduce((a, [, r]) => a + r.ms, 0) || 1, maxAvg = Math.max(1, ...list.map(([, r]) => r.ms / (r.seen || 1)));
+    $(el).innerHTML = !n ? '<p class="empty">No visits in this period.</p>' : `<table><thead><tr><th>Section</th><th>Reached</th><th>Avg time</th><th>Share of all time</th></tr></thead><tbody>${list.map(([id, r]) => {
+      const avg = r.ms / (r.seen || 1);
+      return `<tr><td>${esc(NAMES[id] || id)}</td><td>${bar(r.seen / n, `${Math.round((r.seen / n) * 100)}%`)}</td><td>${bar(avg / maxAvg, secs(avg), true)}</td><td>${bar(r.ms / total, `${Math.round((r.ms / total) * 100)}%`, true)}</td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+  const by = {};
+  for (const v of data.visits.filter((x) => !dev || x.device === dev)) by[v.src] = (by[v.src] || 0) + v.n;
+  const s = Object.entries(by).sort((a, b) => b[1] - a[1]), top = s[0]?.[1] || 1;
+  $('#sources').innerHTML = !s.length ? '<p class="empty">No visits in this period.</p>' : `<table><thead><tr><th>Source</th><th>Visits</th></tr></thead><tbody>${s.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${bar(n / top, n)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+$('#login').addEventListener('submit', (e) => { e.preventDefault(); localStorage.setItem('statsKey', $('#key').value.trim()); $('#msg').textContent = ''; load(); });
+$('#logout').addEventListener('click', () => { localStorage.removeItem('statsKey'); load(); });
+$('#days').addEventListener('change', load);
+$('#src').addEventListener('change', render);
+$('#device').addEventListener('change', render);
+load();
+</script>
+</body>
+</html>

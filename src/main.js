@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import data from '../content/projects.json';
 import { at } from './storyboard.js';
 import { heroGlide } from './glide.js';
+import { trackAttention } from './attention.js';
 
 gsap.registerPlugin(ScrollTrigger);
 // No refresh on window load: trigger positions come from CSS heights (svh), and that refresh was a 100ms+ forced layout.
@@ -52,7 +53,7 @@ function renderCases() {
   $('#cases').innerHTML = data.projects.map((x, i) => {
     const t = x;
     const linkLabel = x.slug === 'fusionpalmid' ? L.paper : L.site;
-    return `<article class="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-10" aria-labelledby="t-${x.slug}">
+    return `<article class="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-10" aria-labelledby="t-${x.slug}" data-track="${x.slug}">
       <header class="md:col-span-4">
         <div class="md:sticky md:top-28">
           <p class="stamp text-signal" data-reveal>${String(i + 1).padStart(2, '0')} / ${String(data.projects.length).padStart(2, '0')}</p>
@@ -133,6 +134,7 @@ function heroFrame(p, hero) {
 
 /* ---------------- boot ---------------- */
 renderCases();
+trackAttention();
 let hero = null;
 
 if (reduced) {
