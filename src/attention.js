@@ -1,8 +1,8 @@
 // Attention: which part of the page a visitor is actually looking at, and for how long. Every half second the
 // [data-track] element covering most of the screen gets the time, unless the tab is hidden or nothing has been
 // touched for 2 minutes. On leaving (tab hidden, page closed) the new time goes to /api/a (worker/index.js).
-// Nothing is stored on the device and nothing identifies the visitor: only seconds per section, the referring site,
-// and desktop or mobile. Off for automated browsers and for the site owner (opening /stats/ sets localStorage.noTrack).
+// Nothing is stored on the device and nothing identifies the visitor: per page view, the time, seconds per section,
+// the referring site, and desktop or mobile. Off for automated browsers and for the site owner (opening /stats/ sets localStorage.noTrack).
 const TICK = 500, IDLE = 120e3, SEEN = 1000;
 
 export function trackAttention() {
@@ -10,7 +10,7 @@ export function trackAttention() {
   const ref = document.referrer && new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./, '');
   const src = !ref ? 'direct' : ref === location.hostname ? 'internal' : ref;
   const device = matchMedia('(pointer: coarse)').matches ? 'mobile' : 'desktop';
-  const ms = {}, total = {}, ord = {}, seen = new Set();
+  const ms = {}, total = {}, ord = {}, seen = new Set(), view = crypto.randomUUID(); // ties this page view's beacons together
   let last = performance.now(), active = last, first = true;
   for (const t of ['scroll', 'wheel', 'pointermove', 'keydown', 'touchstart']) addEventListener(t, () => (active = performance.now()), { passive: true });
 
@@ -35,7 +35,7 @@ export function trackAttention() {
       if (seen.has(id)) { s.push([id, Math.round(ms[id]), ord[id], +isNew]); delete ms[id]; } // under a second: keep it for later
     }
     if (!s.length && !first) return;
-    navigator.sendBeacon('/api/a', JSON.stringify({ p: location.pathname, r: src.slice(0, 60), d: device, v: +first, s }));
+    navigator.sendBeacon('/api/a', JSON.stringify({ i: view, p: location.pathname, r: src.slice(0, 60), d: device, v: +first, s }));
     first = false;
   };
   addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && send());

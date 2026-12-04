@@ -35,6 +35,9 @@
   #login { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
   #login input { min-width: 280px; }
   .err { color: #ff8a8a; }
+  .mute { color: var(--mute); }
+  #recent { max-height: 640px; overflow: auto; }
+  #recent th { white-space: nowrap; position: sticky; top: 0; background: var(--space); }
   a { color: var(--signal); }
 </style>
 </head>
@@ -60,6 +63,7 @@
     <div class="kpis" id="kpis"></div>
     <h2>Home</h2><p class="note">Reached: share of visits that looked at the section for at least a second. Avg time: per visit that reached it.</p><div id="home"></div>
     <h2>Résumé</h2><p class="note">Same measures for /resume/.</p><div id="resume"></div>
+    <h2>Recent visits</h2><p class="note">One row per page view, newest first, in this browser's time zone. A move from the home page to the résumé is two rows (the second one's source is "internal").</p><div id="recent"></div>
     <h2>Sources</h2><p class="note">Where visits came from. "direct" also covers apps that hide the link they came from (LinkedIn, LINE, Messenger on phones). "internal" is a move between the home page and the résumé.</p><div id="sources"></div>
   </div>
 </main>
@@ -100,6 +104,10 @@ function render() {
       return `<tr><td>${esc(NAMES[id] || id)}</td><td>${bar(r.seen / n, `${Math.round((r.seen / n) * 100)}%`)}</td><td>${bar(avg / maxAvg, secs(avg), true)}</td><td>${bar(r.ms / total, `${Math.round((r.ms / total) * 100)}%`, true)}</td></tr>`;
     }).join('')}</tbody></table>`;
   }
+  const R = data.views.filter(ok), when = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const most = (v) => { const e = Object.entries(JSON.parse(v.secs)).sort((a, b) => b[1] - a[1])[0]; return e ? esc(NAMES[e[0]] || e[0]) : '<span class="mute">left within a second</span>'; };
+  $('#recent').innerHTML = !R.length ? '<p class="empty">No visits in this period.</p>' : `<table><thead><tr><th>When</th><th>Page</th><th>From</th><th>Device</th><th>Time on page</th><th>Read most</th></tr></thead><tbody>${R.map((v) =>
+    `<tr><td style="white-space:nowrap">${when(v.ts)}</td><td>${v.page === '/' ? 'Home' : 'Résumé'}</td><td>${esc(v.src)}</td><td>${v.device}</td><td class="num">${secs(v.ms)}</td><td>${most(v)}</td></tr>`).join('')}</tbody></table>`;
   const by = {};
   for (const v of data.visits.filter((x) => !dev || x.device === dev)) by[v.src] = (by[v.src] || 0) + v.n;
   const s = Object.entries(by).sort((a, b) => b[1] - a[1]), top = s[0]?.[1] || 1;
